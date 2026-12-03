@@ -83,6 +83,11 @@ export function Footer() {
         <div className="flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted md:flex-row md:justify-between">
           <p>
             © <CurrentYear /> {site.name}
+            <br />
+            3D skeleton:{" "}
+            <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener" className="hover:text-ink">
+              BodyParts3D © DBCLS, CC BY 4.0
+            </a>
           </p>
           <p className="max-w-2xl md:text-right">
             For information only, not medical advice. For emergencies, call 911. New patient referral fax:{" "}

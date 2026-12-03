@@ -66,7 +66,7 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
               gsap.set(q("[data-reveal], [data-reveal-stagger] > *"), {
                 opacity: 1,
               });
-              gsap.set(q("[data-hero] [data-w], [data-hero] [data-pop]"), { yPercent: 0, scale: 1 });
+              gsap.set(q("[data-hero] [data-w], [data-hero] [data-pop]"), { y: 0, yPercent: 0, scale: 1 });
               return;
             }
 
@@ -103,7 +103,7 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
             // Hero: words rise out of their masks, inline photos pop in.
           q("[data-hero]").forEach((el: HTMLElement) => {
             const tl = gsap.timeline({ delay: 0.1 });
-            tl.fromTo(el.querySelectorAll("[data-w]"), { yPercent: 115 }, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.055 });
+            tl.fromTo(el.querySelectorAll("[data-w]"), { y: 0, yPercent: 115 }, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.055 });
             tl.fromTo(
               el.querySelectorAll("[data-pop]"),
               { scale: 0, rotate: -12 },

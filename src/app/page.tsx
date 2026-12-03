@@ -1,30 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
+import clsx from "clsx";
 import { ArrowRight, Check, Phone, ShieldCheck } from "lucide-react";
 import { Button, JsonLd } from "@/components/ui";
 import { FaqList, faqSchema } from "@/components/blocks";
 import { PainExplorer } from "@/components/PainExplorer";
 import { ClinicMap } from "@/components/ClinicMap";
 import { Carousel } from "@/components/Carousel";
+import { HeroWall } from "@/components/HeroWall";
 import { Contours } from "@/components/Contours";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
 import { team } from "@/lib/team";
 import { firstVisit, homeFaqs, site } from "@/lib/site";
 import { locations } from "@/lib/locations";
+import { withBasePath } from "@/lib/base-path";
 
 const insurers = [
-  "Aetna",
-  "Blue Cross Blue Shield",
-  "Cigna",
-  "UnitedHealthcare",
-  "Medicare",
-  "AHCCCS",
-  "Oscar",
-  "TriWest & TriCare",
-  "Devoted",
-  "HSA & FSA",
-  "CareCredit",
+  { name: "Aetna", logo: "aetna", h: "h-7", hero: "h-[17px] w-[68px]" },
+  { name: "Blue Cross Blue Shield", logo: "bcbs", h: "h-9", hero: "h-[21px] w-[100px]" },
+  { name: "Cigna", logo: "cigna", h: "h-10", hero: "h-[26px] w-[50px]" },
+  { name: "UnitedHealthcare", logo: "unitedhealthcare", h: "h-9", hero: "h-[21px] w-[67px]" },
+  { name: "Medicare", logo: "medicare", h: "h-6" },
+  { name: "AHCCCS" },
+  { name: "Oscar", logo: "oscar", h: "h-7" },
+  { name: "TRICARE", logo: "tricare", h: "h-10" },
+  { name: "TriWest" },
+  { name: "Devoted", logo: "devoted", h: "h-7" },
+  { name: "CareCredit", logo: "carecredit", h: "h-6" },
+  { name: "HSA & FSA" },
 ];
 
 export default function Home() {
@@ -86,7 +90,6 @@ export default function Home() {
       </Chapter>
 
       <Story />
-      <TeamStrip />
 
       <section className="container-x py-20 lg:py-28">
         <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
@@ -126,55 +129,79 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden pt-[var(--header-h)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(215,38,46,0.07),transparent_70%)]"
-      />
-      <div className="relative z-10 flex max-w-5xl flex-col items-center px-5 text-center">
-        <p
-          data-reveal
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[13px] text-ink-soft"
-        >
-          <span className="size-1.5 rounded-full bg-red" /> {locations.length} clinics across the Valley · Since{" "}
-          {site.foundingYear}
-        </p>
+    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:grid-cols-12 lg:gap-x-10 lg:pt-[var(--header-h)] lg:pb-0">
+      <div className="lg:col-span-5 lg:flex lg:flex-col lg:justify-center lg:pb-14">
         <h1
           data-hero
           aria-label="All-in-one care to end your chronic pain."
-          className="display mt-6 text-balance text-[2.75rem] sm:text-6xl lg:mt-8 lg:text-[5.75rem]"
+          className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[4.25rem] lg:leading-[0.98] lg:tracking-[-0.045em]"
         >
           <span aria-hidden>
             <span className="block">
               <W>All-in-one</W> <W>care</W>
             </span>
             <span className="block text-faint">
-              <W>to</W> <W className="text-red">end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
+              <W>to</W> <W>end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
             </span>
           </span>
         </h1>
-        <p data-reveal data-delay="0.45" className="mt-6 max-w-md text-pretty text-[17px] leading-relaxed text-ink-soft lg:text-lg">
-          Chiropractors and medical providers under one roof. The same practitioner, every visit.
+        <p data-reveal data-delay="0.35" className="mt-7 hidden max-w-md text-lg leading-relaxed text-ink-soft lg:block">
+          Chiropractors and medical providers under one roof. The same practitioner every visit, and one plan built around you.
         </p>
-        <div data-reveal data-delay="0.55" className="mt-8 flex w-full flex-col justify-center gap-2.5 sm:w-auto sm:flex-row">
+        <div data-reveal data-delay="0.45" className="mt-10 flex items-center gap-2.5 lg:mt-9">
           <Button href="/book" size="lg">
             Book an appointment
           </Button>
-          <Button href={`tel:${site.phones.newPatients.tel}`} variant="outline" size="lg" icon={false}>
-            <Phone className="size-4" /> {site.phones.newPatients.label}
+          <Button href={`tel:${site.phones.newPatients.tel}`} size="lg" variant="outline" icon={false} className="hidden lg:inline-flex">
+            <Phone className="mr-2 size-4" /> {site.phones.newPatients.label}
           </Button>
         </div>
+        <div data-reveal data-delay="0.55" className="mt-12 hidden flex-col gap-3.5 lg:flex">
+          <p className="text-[13px] text-muted">Most insurance accepted</p>
+          <div className="flex items-center gap-6">
+            {heroInsurers.map((i) => (
+              <span key={i.name} className={clsx("relative shrink-0 opacity-50 grayscale", i.hero)}>
+                <Image src={withBasePath(`/insurers/${i.logo}.svg`)} alt={i.name} fill unoptimized className="object-contain" />
+              </span>
+            ))}
+            <Link href="/insurance" className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted hover:border-ink hover:text-ink">
+              +{insurers.length - heroInsurers.length} more
+            </Link>
+          </div>
+        </div>
       </div>
-      <span
-        aria-hidden
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted"
-      >
-        Scroll
-        <span className="h-8 w-px animate-pulse bg-ink/20" />
-      </span>
+      <div className="mt-14 grid gap-12 lg:hidden">
+        <div data-reveal data-delay="0.55" className="min-w-0">
+          <TeamCarousel />
+        </div>
+        <div data-reveal>
+          <p className="text-[1.6rem] leading-[1.25] tracking-[-0.02em]">
+            Chiropractors and medical providers under one roof.{" "}
+            <span className="text-faint">
+              The same practitioner every visit, at {locations.length} clinics across the Valley since {site.foundingYear}.
+            </span>
+          </p>
+          <p className="mt-10 text-[14px] text-muted">Treatments</p>
+          <ul className="mt-3 space-y-1.5 text-[15px]">
+            {services.slice(0, 5).map((s) => (
+              <li key={s.slug}>
+                <Link href={`/services/${s.slug}`} className="hover:text-red">
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/team" className="mt-8 inline-flex items-center gap-1 text-[15px] text-red hover:text-red-deep">
+            Meet all 30+ providers <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </div>
+      <HeroWall className="hidden lg:col-span-7 lg:grid" />
     </section>
   );
 }
+
+const heroInsurers = insurers.filter((i) => i.hero);
 
 function Accepted() {
   return (
@@ -183,9 +210,15 @@ function Accepted() {
         Accepted at every AFC clinic
       </p>
       <ul data-reveal-stagger className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3 lg:gap-x-12">
-        {insurers.map((n) => (
-          <li key={n} className="text-lg font-semibold tracking-[-0.02em] text-ink/35 lg:text-xl">
-            {n}
+        {insurers.map((insurer) => (
+          <li key={insurer.name} className="flex h-10 w-32 items-center justify-center lg:w-36">
+            {insurer.logo ? (
+              <span className={clsx("relative w-full", insurer.h)}>
+                <Image src={withBasePath(`/insurers/${insurer.logo}.svg`)} alt={insurer.name} fill unoptimized className="object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" />
+              </span>
+            ) : (
+              <span className="text-lg font-semibold tracking-[-0.02em] text-ink/40">{insurer.name}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -439,9 +472,9 @@ function CoverageStage() {
         </p>
       </div>
       <ul data-reveal-stagger className="flex flex-wrap gap-2 lg:col-span-6">
-        {insurers.map((n) => (
-          <li key={n} className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            {n}
+        {insurers.map(({ name }) => (
+          <li key={name} className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            {name}
           </li>
         ))}
       </ul>
@@ -498,42 +531,30 @@ function Story() {
   );
 }
 
-function TeamStrip() {
+function TeamCarousel() {
   const faces = team.filter((_, i) => i % 3 === 0).slice(0, 8);
   return (
-    <section className="container-x py-14 lg:py-20">
-      <div className="hairline flex flex-col gap-6 pt-10 lg:flex-row lg:items-end lg:justify-between lg:pt-14">
-        <h2 data-split className="display text-[1.9rem] lg:text-[2.6rem]">
-          The people behind the plan. <em className="block">30+ providers across nine clinics.</em>
-        </h2>
-        <Button href="/team" variant="outline" className="self-start lg:self-auto">
-          Meet everyone
-        </Button>
-      </div>
-      <div
-        data-reveal-stagger
-        className="no-scrollbar -mx-5 mt-10 flex snap-x gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-4 md:px-0 lg:mt-14 lg:grid-cols-8"
-      >
-        {faces.map((m) => (
-          <figure key={m.name} className="group w-[40vw] shrink-0 snap-start md:w-auto">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-bone-2">
-              <Image
-                src={m.image}
-                alt={`${m.name}, ${m.credentials}`}
-                fill
-                sizes="(min-width:1024px) 12vw, (min-width:768px) 25vw, 40vw"
-                className="object-cover object-top grayscale transition-[filter,transform] duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
-              />
-            </div>
-            <figcaption className="mt-3 text-[13px]">
-              <span className="block font-medium">
-                {m.name}, {m.credentials}
-              </span>
-              <span className="text-muted">{locations.find((l) => l.slug === m.location)?.name}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0">
+      {faces.map((m, i) => (
+        <figure key={m.name} className="group w-[42vw] shrink-0 snap-start sm:w-[30vw] lg:w-[calc((100%-2rem)/3)]">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-bone-2">
+            <Image
+              src={m.image}
+              alt={`${m.name}, ${m.credentials}`}
+              fill
+              priority={i < 3}
+              sizes="(min-width:1024px) 20vw, (min-width:640px) 30vw, 42vw"
+              className="object-cover object-top grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+            />
+          </div>
+          <figcaption className="mt-3 text-[13px] lg:text-[14px]">
+            <span className="block font-medium">
+              {m.name}, {m.credentials}
+            </span>
+            <span className="text-muted">{locations.find((l) => l.slug === m.location)?.name}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }

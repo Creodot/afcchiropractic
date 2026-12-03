@@ -57,10 +57,7 @@ export function PainExplorer() {
     <div ref={root} className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-12">
       {/* Intro — sits above the list on desktop, above the stage on mobile */}
       <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
-        <p className="flex items-baseline gap-3 text-[15px] text-ink-soft">
-          <span className="font-mono text-[12px] text-faint">01</span> Assess
-        </p>
-        <h2 className="display mt-4 text-[2rem] lg:text-[2.75rem]">
+        <h2 className="display text-[2rem] lg:text-[2.75rem]">
           Where does it hurt? <em className="block">Pick an area, or tap a bone.</em>
         </h2>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-soft">
@@ -82,18 +79,6 @@ export function PainExplorer() {
             <Move3d className="size-3.5" /> Drag · tap a bone
           </span>
         </div>
-        <a
-          href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html"
-          target="_blank"
-          rel="noopener"
-          className="absolute bottom-5 right-4 max-w-[55%] text-right font-mono text-[9px] leading-snug text-muted hover:text-ink sm:bottom-6 sm:right-6 sm:max-w-[60%] sm:text-[9.5px]"
-        >
-          <span className="sm:hidden">BodyParts3D © DBCLS · CC BY 4.0</span>
-          <span className="hidden sm:inline">
-            BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
-            Simplified for the web.
-          </span>
-        </a>
         {active && (
           <button
             type="button"
@@ -132,7 +117,6 @@ export function PainExplorer() {
                 <button
                   type="button"
                   onClick={() => pick(x.slug)}
-                  onMouseEnter={() => touched.current && pick(x.slug)}
                   aria-expanded={on}
                   className="group flex w-full items-center gap-4 py-3 text-left"
                 >
