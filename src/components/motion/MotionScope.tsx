@@ -9,7 +9,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const MOTION_SELECTOR =
-  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-parallax],[data-scrub-words],[data-count],[data-progress],[data-hscroll]";
+  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-parallax],[data-scrub-words],[data-count],[data-hscroll]";
 
 /** React tags every DOM node it has hydrated with a `__reactFiber$…` key. */
 const isHydrated = (el: Element) =>
@@ -24,8 +24,7 @@ const isHydrated = (el: Element) =>
  *  data-parallax="0.15"       scrubbed vertical drift (fraction of element height)
  *  data-scrub-words           words brighten one by one as you scroll through
  *  data-count="35"            number counts up
- *  data-hscroll               desktop: pin section and scroll [data-hscroll-track] sideways
- *  data-progress              scaleY fill tied to parent [data-progress-root]
+ *  data-hscroll               desktop: pin section and scroll [data-hscroll-track] sideways, filling [data-hscroll-fill]
  */
 export function MotionScope({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -229,26 +228,6 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
               });
             });
 
-            q("[data-progress]").forEach((el: HTMLElement) => {
-              const rootEl =
-                el.closest("[data-progress-root]") ?? el.parentElement;
-              gsap.fromTo(
-                el,
-                { scaleY: 0 },
-                {
-                  scaleY: 1,
-                  ease: "none",
-                  transformOrigin: "top center",
-                  scrollTrigger: {
-                    trigger: rootEl,
-                    start: "top 60%",
-                    end: "bottom 70%",
-                    scrub: true,
-                  },
-                },
-              );
-            });
-
             if (desktop) {
               q("[data-hscroll]").forEach((section: HTMLElement) => {
                 const track = section.querySelector<HTMLElement>(
@@ -256,19 +235,21 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
                 );
                 if (!track) return;
                 const distance = () => track.scrollWidth - section.clientWidth;
-                gsap.to(track, {
-                  x: () => -distance(),
-                  ease: "none",
+                const tl = gsap.timeline({
+                  defaults: { ease: "none" },
                   scrollTrigger: {
                     trigger: section,
                     start: "top top",
-                    end: () => `+=${distance()}`,
+                    end: () => `+=${distance() * 1.3}`,
                     pin: true,
-                    scrub: 0.8,
+                    scrub: 1.2,
                     invalidateOnRefresh: true,
-                    anticipatePin: 1,
                   },
                 });
+                tl.to(track, { x: () => -distance(), duration: 1, ease: "power1.inOut" }, 0.1);
+                const fill = section.querySelector("[data-hscroll-fill]");
+                if (fill) tl.fromTo(fill, { scaleX: 0.08 }, { scaleX: 1, duration: 1, ease: "power1.inOut" }, 0.1);
+                tl.to({}, { duration: 0.15 });
               });
             }
           },

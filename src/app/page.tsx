@@ -8,7 +8,6 @@ import { PainExplorer } from "@/components/PainExplorer";
 import { ClinicMap } from "@/components/ClinicMap";
 import { Carousel } from "@/components/Carousel";
 import { HeroWall } from "@/components/HeroWall";
-import { Contours } from "@/components/Contours";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
 import { team } from "@/lib/team";
@@ -45,16 +44,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Chapter
-        n={2}
-        label="Your first visit"
-        title="No guesswork."
-        sub="Just answers, and a plan you understand."
-        body="Your first appointment is about understanding what’s going on. Exam, medical consult and X-rays if you need them, all in one place, usually in one visit."
-        link={{ href: "/book", label: "Book your first visit" }}
-      >
-        <FirstVisitStage />
-      </Chapter>
+      <FirstVisit />
 
       <Chapter
         n={3}
@@ -67,16 +57,16 @@ export default function Home() {
         <TeamStage />
       </Chapter>
 
-      <Chapter
-        n={4}
-        label="Nearby"
-        title="Nine clinics."
-        sub="One around the corner."
-        body="From Surprise to San Tan Valley, there’s an AFC clinic close to home, work or school, each with the same integrated team."
-        link={{ href: "/locations", label: "All locations" }}
-      >
-        <ClinicMap />
-      </Chapter>
+      <section className="container-x py-14 lg:py-24">
+        <SectionLine
+          title="Nine clinics."
+          sub="One around the corner."
+          link={{ href: "/locations", label: "All locations" }}
+        />
+        <div data-reveal className="mt-8 lg:mt-10">
+          <ClinicMap />
+        </div>
+      </section>
 
       <section className="container-x py-20 lg:py-28">
         <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
@@ -116,19 +106,19 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:max-w-none lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-x-14 lg:pt-[var(--header-h)] lg:pr-0 lg:pb-0 lg:pl-[max(2rem,calc((100vw-1440px)/2+2rem))] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-x-20 xl:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
+    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:max-w-none lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-x-14 lg:pt-[var(--header-h)] lg:pr-0 lg:pb-0 lg:pl-[max(2rem,calc((100vw-1440px)/2+2rem))] xl:grid-cols-[minmax(0,41rem)_minmax(0,1fr)] xl:gap-x-20 xl:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
       <div className="lg:flex lg:flex-col lg:justify-center lg:pb-14">
         <h1
           data-hero
           aria-label="All-in-one care to end your chronic pain."
-          className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[4.25rem] lg:leading-[0.98] lg:tracking-[-0.045em]"
+          className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[3.5rem] lg:leading-[1] lg:tracking-[-0.045em] xl:text-[3.9rem]"
         >
           <span aria-hidden>
-            <span className="block">
-              <W>All-in-one</W> <W>care</W>
+            <span className="block lg:whitespace-nowrap">
+              <W>All-in-one</W> <W>care</W> <W className="text-faint">to</W> <W className="text-faint">end</W>
             </span>
-            <span className="block text-faint">
-              <W>to</W> <W>end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
+            <span className="block text-faint lg:whitespace-nowrap">
+              <W>your</W> <W>chronic</W> <W>pain.</W>
             </span>
           </span>
         </h1>
@@ -316,53 +306,55 @@ function Chapter({
   );
 }
 
-function FirstVisitStage() {
+function SectionLine({ title, sub, link }: { title: string; sub: string; link: { href: string; label: string } }) {
   return (
-    <div className="grid gap-4 p-3 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-12">
-      <Contours className="absolute inset-0 -z-10 size-full text-ink/[0.06]" lines={24} />
-      <ol data-progress-root className="ui-card relative p-5 sm:p-8 lg:col-span-7">
-        <span aria-hidden className="absolute bottom-10 left-[2.15rem] top-10 w-px bg-ink/10 sm:left-[2.9rem]" />
-        <span
-          aria-hidden
-          data-progress
-          className="absolute bottom-10 left-[2.15rem] top-10 w-px origin-top bg-red sm:left-[2.9rem]"
+    <div className="hairline flex flex-col gap-4 pt-8 sm:flex-row sm:items-end sm:justify-between lg:pt-12">
+      <h2 data-split className="display text-[1.9rem] lg:text-[2.6rem]">
+        {title} <em>{sub}</em>
+      </h2>
+      <Link data-reveal href={link.href} className="inline-flex shrink-0 items-center gap-1 text-[14px] font-medium text-ink hover:text-red">
+        {link.label} <ArrowRight className="size-3.5" />
+      </Link>
+    </div>
+  );
+}
+
+function FirstVisit() {
+  return (
+    <section data-hscroll className="overflow-hidden py-14 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:py-0 lg:pt-[var(--header-h)]">
+      <div className="container-x">
+        <SectionLine
+          title="No guesswork."
+          sub="Just answers, and a plan you understand."
+          link={{ href: "/book", label: "Book your first visit" }}
         />
-        {firstVisit.map((step, i) => (
-          <li key={step.title} data-reveal className="relative flex gap-4 py-3.5 sm:gap-5">
-            <span className="relative z-10 grid size-7 shrink-0 place-items-center rounded-full border border-ink/12 bg-white font-mono text-[11px]">
-              {i + 1}
-            </span>
-            <span>
-              <span className="block text-[17px] font-medium tracking-[-0.01em] lg:text-lg">{step.title}</span>
-              <span className="mt-1 block text-[14px] leading-relaxed text-muted lg:text-[15px]">{step.body}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="grid gap-4 lg:col-span-5 lg:gap-6">
-        <figure className="ui-card overflow-hidden p-2">
-          <div data-clip className="relative aspect-[4/3] overflow-hidden rounded-[0.9rem] bg-sand">
-            <Image src="/photos/consult.jpg" alt="AFC provider consulting with a patient" fill sizes="(min-width:1024px) 30vw, 90vw" className="object-cover" />
-          </div>
-          <figcaption className="flex items-center justify-between px-3 py-3 text-[13px]">
-            <span className="font-medium">Report of findings</span>
-            <span className="text-muted">Plain language, no jargon</span>
-          </figcaption>
-        </figure>
-        <div className="grid grid-cols-2 gap-4 lg:gap-6">
-          <div className="ui-card p-4">
-            <span className="text-[12px] text-muted">Imaging</span>
-            <span className="mt-1 block text-[15px] font-medium">In-house X-rays</span>
-            <span className="mt-1 block text-[12px] text-muted">No second trip across town</span>
-          </div>
-          <div className="ui-card p-4">
-            <span className="text-[12px] text-muted">Referral</span>
-            <span className="mt-1 block text-[15px] font-medium">Not needed</span>
-            <span className="mt-1 block text-[12px] text-muted">In most cases</span>
-          </div>
+      </div>
+      <div className="mt-8 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:mt-12 lg:overflow-visible">
+        <div
+          data-hscroll-track
+          className="w-max px-5 md:px-8 lg:px-[max(2rem,calc((100vw-1440px)/2+2rem))] xl:px-[max(3rem,calc((100vw-1440px)/2+3rem))]"
+        >
+          <ol className="relative flex gap-5 lg:gap-7">
+            <span aria-hidden className="absolute top-[7px] right-0 left-[7px] h-0.5 bg-line" />
+            <span aria-hidden data-hscroll-fill className="absolute top-[7px] right-0 left-[7px] hidden h-0.5 origin-left bg-red lg:block" />
+            {firstVisit.map((step, i) => (
+              <li key={step.title} className="relative w-[78vw] max-w-[340px] shrink-0 snap-start lg:w-[380px] lg:max-w-none">
+                <span
+                  aria-hidden
+                  className={clsx("block size-4 rounded-full border-2", i === 0 ? "border-red bg-red" : "border-ink/20 bg-white")}
+                />
+                <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-[20px] bg-sand">
+                  <Image src={step.image} alt="" fill sizes="(min-width:1024px) 380px, 78vw" className="object-cover" />
+                </div>
+                <p className="mt-5 font-mono text-[12px] text-red">STEP {String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-1.5 text-[1.375rem] font-medium tracking-[-0.02em]">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
