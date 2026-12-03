@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { ArrowRight, Check, ChevronDown, MapPin } from "lucide-react";
@@ -30,6 +30,7 @@ export function HeroSearch() {
 
   useEffect(() => {
     if (!menu) return;
+    root.current?.querySelector("[role=listbox]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     const onDown = (e: PointerEvent) => {
       if (!(e.target instanceof Node && root.current?.contains(e.target))) setMenu(null);
     };
@@ -44,9 +45,8 @@ export function HeroSearch() {
 
   const book = (location?: string) => {
     const params = new URLSearchParams();
-    const trimmed = concern.trim();
     if (location) params.set("location", location);
-    if (trimmed) params.set("concern", trimmed);
+    if (concern) params.set("concern", concern);
     const qs = params.toString();
     router.push(qs ? `/book?${qs}` : "/book");
   };
@@ -57,70 +57,35 @@ export function HeroSearch() {
     clinicButton.current?.focus();
   };
 
-  const q = concern.trim().toLowerCase();
-  const matches = concerns.filter((c) => !q || concerns.includes(concern) || c.toLowerCase().includes(q));
-
   return (
     <div ref={root} className="relative w-full max-w-[860px] text-left">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (menu === "concern") return pickConcern(concern);
           book();
         }}
         className="flex flex-col gap-1 rounded-[28px] border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:pl-2"
       >
-        <label
-          className={clsx(
-            "flex cursor-text flex-col gap-0.5 rounded-[22px] px-4 py-2.5 transition-colors sm:flex-[1.2] sm:rounded-full sm:px-6",
-            menu === "concern" ? "bg-bone-2" : "hover:bg-bone-2/60",
-          )}
+        <MenuTrigger
+          label="What hurts"
+          open={menu === "concern"}
+          onToggle={() => setMenu(menu === "concern" ? null : "concern")}
+          className="sm:flex-[1.2]"
         >
-          <span className="text-[12px] font-medium">What hurts</span>
-          <input
-            type="text"
-            name="concern"
-            role="combobox"
-            aria-expanded={menu === "concern"}
-            aria-controls="hero-concerns"
-            autoComplete="off"
-            value={concern}
-            maxLength={80}
-            onFocus={() => setMenu("concern")}
-            onClick={() => setMenu("concern")}
-            onChange={(e) => {
-              setConcern(e.target.value);
-              setMenu("concern");
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                root.current?.querySelector<HTMLButtonElement>("#hero-concerns button")?.focus();
-              }
-            }}
-            placeholder="Lower back, neck, headaches…"
-            className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-faint"
-          />
-        </label>
+          <span className={clsx("truncate pr-6 text-[15px]", concern ? "text-ink" : "text-ink-soft")}>
+            {concern || "Choose what hurts"}
+          </span>
+        </MenuTrigger>
         <span aria-hidden className="mx-4 h-px bg-line sm:mx-0 sm:h-9 sm:w-px" />
-        <button
+        <MenuTrigger
           ref={clinicButton}
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={menu === "clinic"}
-          onClick={() => setMenu(menu === "clinic" ? null : "clinic")}
-          className={clsx(
-            "relative flex flex-col gap-0.5 rounded-[22px] px-4 py-2.5 text-left transition-colors sm:flex-1 sm:rounded-full sm:px-6",
-            menu === "clinic" ? "bg-bone-2" : "hover:bg-bone-2/60",
-          )}
+          label="Nearest clinic"
+          open={menu === "clinic"}
+          onToggle={() => setMenu(menu === "clinic" ? null : "clinic")}
+          className="sm:flex-1"
         >
-          <span className="text-[12px] font-medium">Nearest clinic</span>
           <span className="text-[15px] text-ink-soft">Choose a clinic</span>
-          <ChevronDown
-            aria-hidden
-            className={clsx("absolute right-5 bottom-3.5 size-4 text-muted transition-transform", menu === "clinic" && "rotate-180")}
-          />
-        </button>
+        </MenuTrigger>
         <button
           type="submit"
           className="h-14 shrink-0 rounded-full bg-red px-7 text-[16px] font-medium text-white transition-colors hover:bg-red-deep"
@@ -129,16 +94,15 @@ export function HeroSearch() {
         </button>
       </form>
 
-      {menu === "concern" && matches.length > 0 && (
+      {menu === "concern" && (
         <div
-          id="hero-concerns"
           role="listbox"
           aria-label="Common reasons"
           className="menu-pop absolute top-full left-0 z-20 mt-3 w-full rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)] sm:w-[440px]"
         >
           <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">Common reasons</p>
           <div className="grid gap-0.5 sm:grid-cols-2">
-            {matches.map((c) => (
+            {concerns.map((c) => (
               <button
                 key={c}
                 type="button"
@@ -162,9 +126,9 @@ export function HeroSearch() {
           className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-full overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)] sm:w-[460px]"
         >
           <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">
-            {concern.trim() ? (
+            {concern ? (
               <>
-                Booking for <span className="text-ink">{concern.trim().toLowerCase()}</span> · pick a clinic to continue
+                Booking for <span className="text-ink">{concern.toLowerCase()}</span> · pick a clinic to continue
               </>
             ) : (
               "Pick a clinic to continue"
@@ -194,5 +158,38 @@ export function HeroSearch() {
         </div>
       )}
     </div>
+  );
+}
+
+type MenuTriggerProps = {
+  ref?: Ref<HTMLButtonElement>;
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  className: string;
+  children: ReactNode;
+};
+
+function MenuTrigger({ ref, label, open, onToggle, className, children }: MenuTriggerProps) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={clsx(
+        "relative flex flex-col gap-0.5 rounded-[22px] px-4 py-2.5 text-left transition-colors sm:rounded-full sm:px-6",
+        className,
+        open ? "bg-bone-2" : "hover:bg-bone-2/60",
+      )}
+    >
+      <span className="text-[12px] font-medium">{label}</span>
+      {children}
+      <ChevronDown
+        aria-hidden
+        className={clsx("absolute right-5 bottom-3.5 size-4 text-muted transition-transform", open && "rotate-180")}
+      />
+    </button>
   );
 }
