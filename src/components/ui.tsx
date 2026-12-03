@@ -4,11 +4,12 @@ import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ChevronRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { withBasePath } from "@/lib/base-path";
 
 export function Logo({ className }: { className?: string }) {
   return (
     <Image
-      src="/brand/afc-logo.svg"
+      src={withBasePath("/brand/afc-logo.svg")}
       alt="AFC Physical Medicine & Chiropractic Centers"
       width={219}
       height={72}

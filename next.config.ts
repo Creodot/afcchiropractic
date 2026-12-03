@@ -30,9 +30,13 @@ const legacy: Record<string, string> = {
   ...legacyConditionRedirects,
 };
 
+/** GitHub Pages build (`GITHUB_PAGES=true`): static export served from /afcchiropractic, no server features. */
+const pages = process.env.GITHUB_PAGES === "true";
+const basePath = pages ? "/afcchiropractic" : "";
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !pages,
+  partialPrefetching: !pages,
   turbopack: {
     rules: {
       "*.css": {
@@ -42,18 +46,28 @@ const nextConfig: NextConfig = {
     },
   },
   devIndicators: false,
-  images: {
-    formats: ["image/avif", "image/webp"],
-  },
-  async redirects() {
-    return [
-      ...Object.entries(legacy).map(([source, destination]) => ({ source, destination, permanent: true })),
-      // Provider bio pages (e.g. /ryan-sculley-dc.html) → team page
-      { source: "/:name(.*-(?:dc|pa|pa-c|pa-c-rd)).html", destination: "/team", permanent: true },
-      { source: "/afc-blog/:path*", destination: "/conditions", permanent: false },
-      { source: "/afcgotmyback/:path*", destination: "/conditions", permanent: false },
-    ];
-  },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_STATIC_DEMO: pages ? "true" : "" },
+  ...(pages
+    ? {
+        output: "export",
+        basePath,
+        trailingSlash: true,
+        images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
+      }
+    : {
+        images: {
+          formats: ["image/avif", "image/webp"],
+        },
+        async redirects() {
+          return [
+            ...Object.entries(legacy).map(([source, destination]) => ({ source, destination, permanent: true })),
+            // Provider bio pages (e.g. /ryan-sculley-dc.html) → team page
+            { source: "/:name(.*-(?:dc|pa|pa-c|pa-c-rd)).html", destination: "/team", permanent: true },
+            { source: "/afc-blog/:path*", destination: "/conditions", permanent: false },
+            { source: "/afcgotmyback/:path*", destination: "/conditions", permanent: false },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

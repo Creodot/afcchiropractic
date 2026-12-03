@@ -62,6 +62,11 @@ export function BookingForm() {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
     setStatus("sending");
+    // The static demo build (GitHub Pages) has no server to receive the request.
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO) {
+      setStatus("done");
+      return;
+    }
     try {
       const res = await fetch("/api/appointment", {
         method: "POST",

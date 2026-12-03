@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import { withBasePath } from "@/lib/base-path";
 
 /**
  * Anatomical skeleton from BodyParts3D (© The Database Center for Life Science, CC BY 4.0),
@@ -24,7 +25,7 @@ export type Region =
   | "knee"
   | "nerve";
 
-export const MODEL_URL = "/models/skeleton.glb";
+export const MODEL_URL = withBasePath("/models/skeleton.glb");
 export const BODY_HEIGHT = 1.707;
 
 /** Camera framing + highlighted regions per condition slug. Anchor is in skeleton space. */
