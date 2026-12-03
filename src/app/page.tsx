@@ -126,52 +126,53 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden pt-[var(--header-h)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(215,38,46,0.07),transparent_70%)]"
-      />
-      <div className="relative z-10 flex max-w-5xl flex-col items-center px-5 text-center">
-        <p
-          data-reveal
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[13px] text-ink-soft"
-        >
-          <span className="size-1.5 rounded-full bg-red" /> {locations.length} clinics across the Valley · Since{" "}
-          {site.foundingYear}
-        </p>
-        <h1
-          data-hero
-          aria-label="All-in-one care to end your chronic pain."
-          className="display mt-6 text-balance text-[2.75rem] sm:text-6xl lg:mt-8 lg:text-[5.75rem]"
-        >
-          <span aria-hidden>
-            <span className="block">
-              <W>All-in-one</W> <W>care</W>
-            </span>
-            <span className="block text-faint">
-              <W>to</W> <W className="text-red">end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
-            </span>
+    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:pt-[calc(var(--header-h)+3.5rem)] lg:pb-24">
+      <h1
+        data-hero
+        aria-label="All-in-one care to end your chronic pain."
+        className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[3.25rem]"
+      >
+        <span aria-hidden>
+          <span className="block">
+            <W>All-in-one</W> <W>care</W>
           </span>
-        </h1>
-        <p data-reveal data-delay="0.45" className="mt-6 max-w-md text-pretty text-[17px] leading-relaxed text-ink-soft lg:text-lg">
-          Chiropractors and medical providers under one roof. The same practitioner, every visit.
-        </p>
-        <div data-reveal data-delay="0.55" className="mt-8 flex w-full flex-col justify-center gap-2.5 sm:w-auto sm:flex-row">
-          <Button href="/book" size="lg">
-            Book an appointment
-          </Button>
-          <Button href={`tel:${site.phones.newPatients.tel}`} variant="outline" size="lg" icon={false}>
-            <Phone className="size-4" /> {site.phones.newPatients.label}
-          </Button>
+          <span className="block text-faint">
+            <W>to</W> <W>end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
+          </span>
+        </span>
+      </h1>
+      <div data-reveal data-delay="0.45" className="mt-10 lg:mt-12">
+        <Button href="/book" size="lg">
+          Book an appointment
+        </Button>
+      </div>
+      <div className="mt-14 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-center">
+        <div data-reveal data-delay="0.55" className="grid grid-cols-2 gap-3 lg:col-span-8 lg:gap-4">
+          {["/photos/chiro-adjustment.jpg", "/photos/rehab-exercise.jpg"].map((src) => (
+            <div key={src} className="relative aspect-[4/5] overflow-hidden rounded-md bg-bone-2">
+              <Image src={src} alt="" fill priority sizes="(min-width:1024px) 33vw, 50vw" className="object-cover" />
+            </div>
+          ))}
+        </div>
+        <div data-reveal className="lg:col-span-4">
+          <p className="text-[1.6rem] leading-[1.25] tracking-[-0.02em] lg:text-[1.75rem]">
+            Chiropractors and medical providers under one roof.{" "}
+            <span className="text-faint">
+              The same practitioner every visit, at {locations.length} clinics across the Valley since {site.foundingYear}.
+            </span>
+          </p>
+          <p className="mt-10 text-[14px] text-muted">Treatments</p>
+          <ul className="mt-3 space-y-1.5 text-[15px]">
+            {services.slice(0, 5).map((s) => (
+              <li key={s.slug}>
+                <Link href={`/services/${s.slug}`} className="hover:text-red">
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-      <span
-        aria-hidden
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted"
-      >
-        Scroll
-        <span className="h-8 w-px animate-pulse bg-ink/20" />
-      </span>
     </section>
   );
 }
