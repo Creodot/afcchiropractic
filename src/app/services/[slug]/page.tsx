@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import clsx from "clsx";
 import { ArrowUpRight, Info } from "lucide-react";
 import { PageHero, CtaBand, FaqList, faqSchema, CheckList } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
@@ -32,6 +33,8 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
   if (!s) notFound();
   const at = locations.filter((l) => l.services.includes(s.slug));
   const others = services.filter((o) => o.slug !== s.slug).slice(0, 3);
+  const threeCols = s.includes.length % 3 === 0;
+  const spanLast = !threeCols && s.includes.length % 2 === 1;
 
   return (
     <>
@@ -88,9 +91,18 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="bg-bone-2 py-20 lg:py-28">
         <div className="container-x">
           <SectionHeading eyebrow={s.name} title={s.includesTitle} />
-          <div data-reveal-stagger className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-xl2)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            data-reveal-stagger
+            className={clsx(
+              "mt-12 grid gap-px overflow-hidden rounded-[var(--radius-xl2)] border border-line bg-line sm:grid-cols-2",
+              threeCols && "lg:grid-cols-3",
+            )}
+          >
             {s.includes.map((it, i) => (
-              <div key={it.title} className="bg-white p-6 lg:p-8">
+              <div
+                key={it.title}
+                className={clsx("bg-white p-6 lg:p-8", spanLast && i === s.includes.length - 1 && "sm:col-span-2")}
+              >
                 <span className="font-mono text-xs text-red">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-4 text-xl font-medium tracking-[-0.01em] lg:text-2xl">{it.title}</h3>
                 {it.body && <p className="mt-2 leading-relaxed text-muted">{it.body}</p>}
@@ -108,6 +120,22 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           <CheckList items={s.helpsWith} />
         </div>
       </section>
+
+      {s.sections?.map((sec) => (
+        <section key={sec.title} className="container-x grid gap-12 border-t border-line py-20 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-5">
+            <SectionHeading title={sec.title} />
+          </div>
+          <div className="lg:col-span-7">
+            {sec.body && (
+              <p data-reveal className="mb-8 text-lg leading-relaxed text-ink-soft">
+                {sec.body}
+              </p>
+            )}
+            <CheckList items={sec.items} />
+          </div>
+        </section>
+      ))}
 
       {s.faqs.length > 0 && (
         <section className="container-x grid gap-12 pb-12 lg:grid-cols-12">

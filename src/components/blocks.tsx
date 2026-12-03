@@ -1,7 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import clsx from "clsx";
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, JsonLd } from "./ui";
 import { Contours } from "./Contours";
@@ -43,38 +42,18 @@ export type Crumb = { name: string; href: string };
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all = [{ name: "Home", href: "/" }, ...items];
   return (
-    <>
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted" data-reveal>
-        <ol className="flex flex-wrap items-center gap-1">
-          {all.map((c, i) => (
-            <li key={c.href} className="flex items-center gap-1">
-              {i > 0 && <ChevronRight className="size-3.5 opacity-50" />}
-              {i === all.length - 1 ? (
-                <span aria-current="page" className="text-ink">
-                  {c.name}
-                </span>
-              ) : (
-                <Link href={c.href} className="hover:text-ink">
-                  {c.name}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: all.map((c, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            name: c.name,
-            item: `${site.url}${c.href === "/" ? "" : c.href}`,
-          })),
-        }}
-      />
-    </>
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: all.map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.name,
+          item: `${site.url}${c.href === "/" ? "" : c.href}`,
+        })),
+      }}
+    />
   );
 }
 

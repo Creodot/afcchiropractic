@@ -51,13 +51,13 @@ export function Header() {
             {path !== "/book" && (
               <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                aria-label="Open menu"
+                aria-label={open ? "Close menu" : "Open menu"}
                 className="-ml-2 grid size-10 place-items-center text-ink lg:hidden"
               >
-                <Menu className="size-6" />
+                {open ? <X className="size-6" /> : <Menu className="size-6" />}
               </button>
             )}
             <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home">
@@ -112,21 +112,12 @@ export function Header() {
         aria-modal="true"
         aria-label="Menu"
         className={clsx(
-          "fixed inset-0 z-[60] flex flex-col bg-white transition-[opacity,visibility] duration-300 lg:hidden",
+          "fixed inset-x-0 top-[var(--header-h)] bottom-0 z-40 flex flex-col bg-white transition-[opacity,visibility] duration-300 lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        <div className="container-x flex h-[var(--header-h)] shrink-0 items-center justify-between">
-          <Link href="/" onClick={close} aria-label="Home">
-            <Logo mark />
-          </Link>
-          <button type="button" onClick={close} aria-label="Close menu" className="grid size-11 place-items-center rounded-full border border-line text-ink">
-            <X className="size-5" />
-          </button>
-        </div>
-
         <nav aria-label="Mobile" className="container-x min-h-0 flex-1 overflow-y-auto">
-          <ul className="divide-y divide-line border-b border-line">
+          <ul className="divide-y divide-line border-y border-line">
             {nav.map((item, i) => (
               <li
                 key={item.href}

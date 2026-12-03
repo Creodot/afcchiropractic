@@ -14,6 +14,7 @@ export type Service = {
   includes: { title: string; body?: string }[];
   helpsWithTitle: string;
   helpsWith: string[];
+  sections?: { title: string; body?: string; items: string[] }[];
   note?: string;
   faqs: Faq[];
   oldPaths: string[];
@@ -51,6 +52,19 @@ export const services: Service[] = [
       "Whiplash and accident-related injuries",
       "Sports strains and injuries",
       "Postural concerns and restricted mobility",
+    ],
+    sections: [
+      {
+        title: "Why patients choose AFC",
+        items: [
+          "Care plans built around your history, exam and goals",
+          "Chiropractic, rehab and medical providers under one roof",
+          "A focus on how you move and function, not just pain",
+          "An experienced team of chiropractors and medical providers",
+          "Nine clinics across the Valley",
+          "Insurance verified and costs explained before you commit",
+        ],
+      },
     ],
     faqs: [
       {
@@ -103,10 +117,40 @@ export const services: Service[] = [
       "Nerve irritation",
     ],
     note: "We do not provide post-surgical or fracture rehabilitation.",
+    sections: [
+      {
+        title: "What to expect at your first visit",
+        body: "We start with a full evaluation: your history, symptoms, how you move, and what you want to get back to. From there your provider explains the findings and builds a plan that can combine rehab with chiropractic and medical care.",
+        items: [
+          "A conversation about your history and goals",
+          "A hands-on movement and function assessment",
+          "A clear plan with the modalities that fit your condition",
+          "Exercises you can keep doing at home",
+        ],
+      },
+      {
+        title: "Why rehab at AFC",
+        items: [
+          "Rehab, chiropractic and medical care in one integrated plan",
+          "Experienced providers who coordinate with each other",
+          "Plans customized to your condition and pace",
+          "A comfortable, unhurried clinic environment",
+          "Most major insurance plans accepted",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "What should I expect from rehabilitation at AFC?",
         a: "Rehabilitation is part of a personalized, integrated plan. Care begins with a thorough evaluation, followed by guided exercises, stretching, and therapeutic modalities tailored to your condition — often combined with chiropractic and medical care.",
+      },
+      {
+        q: "How is rehabilitation at AFC different from other clinics?",
+        a: "Your rehab isn't a standalone program. It's coordinated with chiropractic and medical care, so everyone working on your recovery is following the same plan.",
+      },
+      {
+        q: "How does rehab help prevent future injuries?",
+        a: "Beyond easing pain, rehab rebuilds the strength, stability and movement patterns that protect you, which lowers the chance of the same problem coming back.",
       },
     ],
     oldPaths: ["/physical-rehabilitation.html"],
@@ -149,6 +193,19 @@ export const services: Service[] = [
       "Sleep disorders",
       "Tennis elbow",
     ],
+    sections: [
+      {
+        title: "What is physical medicine?",
+        body: "Physical medicine treats pain and injury with physical means such as movement, manual therapy and specialized equipment, rather than surgery or long-term medication. It draws on chiropractic, rehabilitation and medical care, which is exactly how AFC is set up.",
+        items: [
+          "Electrical stimulation",
+          "Therapeutic ultrasound",
+          "Hot and cold therapy",
+          "Stretching and guided exercise",
+          "Manual and soft tissue therapy",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "What are medical modalities?",
@@ -161,6 +218,10 @@ export const services: Service[] = [
       {
         q: "Are medical modalities safe?",
         a: "Yes — they're widely used as safe, non-invasive treatments for pain relief and rehabilitation, and a great option for patients looking to avoid surgery or long-term medication.",
+      },
+      {
+        q: "What conditions can medical modalities help treat?",
+        a: "They're commonly used for back and neck pain, joint pain, sciatica, headaches, muscle strains and sports injuries, usually alongside chiropractic care and rehab.",
       },
     ],
     oldPaths: ["/medical-modalities.html"],
@@ -196,6 +257,28 @@ export const services: Service[] = [
       "Joint instability or reduced range of motion",
       "Recurring inflammation, stiffness or pain",
     ],
+    sections: [
+      {
+        title: "Who we help",
+        items: [
+          "Recreational and weekend athletes",
+          "Youth and adult competitive athletes",
+          "People with physically demanding jobs",
+          "Work-related overuse injuries",
+          "Anyone with an active lifestyle",
+        ],
+      },
+      {
+        title: "When to see a sports medicine provider",
+        items: [
+          "Pain that lasts more than a few days after activity",
+          "Swelling, stiffness or reduced range of motion",
+          "A joint that feels unstable or gives way",
+          "Pain that keeps coming back with the same activity",
+          "You want to return to sport safely after an injury",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "Do I need to be an athlete to see a sports medicine provider?",
@@ -204,6 +287,10 @@ export const services: Service[] = [
       {
         q: "Do you offer non-surgical treatment for sports injuries?",
         a: "Yes. We focus on conservative, non-surgical options whenever appropriate, including chiropractic treatment, rehabilitation exercises, and soft tissue therapies.",
+      },
+      {
+        q: "What if I'm not sure my injury is sports-related?",
+        a: "That's fine. Our providers evaluate any activity-related pain or injury and recommend the right care, whatever caused it.",
       },
     ],
     oldPaths: ["/sports-medicine.html"],
@@ -237,6 +324,18 @@ export const services: Service[] = [
       "Headaches after a collision",
       "Soft tissue injuries",
       "Joint injuries",
+    ],
+    sections: [
+      {
+        title: "Attorney and doctor referrals",
+        body: "We accept personal injury patients referred by attorneys and by other doctors' offices, and we coordinate records and communication with your legal and insurance team so you can focus on recovering.",
+        items: [
+          "Specialized care for accident and personal injury patients",
+          "Comprehensive treatment plans with clear documentation",
+          "Coordination with attorneys and insurance",
+          "Chiropractors, medical providers and imaging in one place",
+        ],
+      },
     ],
     faqs: [
       {
@@ -284,6 +383,18 @@ export const services: Service[] = [
       "Tension headaches",
       "Chronic muscle tightness",
     ],
+    sections: [
+      {
+        title: "What are trigger points?",
+        body: "Trigger points are tight, irritable knots in a muscle. They hurt where they are, and they often send pain somewhere else: a knot in the upper back can show up as a headache, and one in the hip can feel like sciatica.",
+        items: [
+          "Often caused by overuse, injury, posture or stress",
+          "Can limit range of motion and cause weakness",
+          "Respond well to manual release and targeted injections",
+          "Can come back without corrective exercise",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "Do you offer trigger point injections?",
@@ -296,6 +407,10 @@ export const services: Service[] = [
       {
         q: "How do I know if I need trigger point therapy?",
         a: "If you have persistent muscle tightness, tender knots, or pain that limits movement, you may benefit. Your provider will evaluate and recommend the best option.",
+      },
+      {
+        q: "What is trigger point therapy and how does it work?",
+        a: "It releases tight knots in the muscle with hands-on pressure, stretching, electrotherapy or injections, which restores blood flow and lets the muscle relax.",
       },
     ],
     oldPaths: ["/trigger-point.html"],
@@ -328,6 +443,26 @@ export const services: Service[] = [
       "Pinpoint triggers for headaches, congestion or fatigue",
       "Inform a personalized wellness plan",
     ],
+    sections: [
+      {
+        title: "What to expect",
+        items: [
+          "A quick, minimally uncomfortable skin test",
+          "Results reviewed with your provider, usually the same day",
+          "A clear plan: avoidance, treatment or immunotherapy",
+        ],
+      },
+      {
+        title: "Immunotherapy for long-term relief",
+        body: "Immunotherapy exposes your immune system to small, measured amounts of the allergens you react to, increasing over time so your body becomes less reactive.",
+        items: [
+          "Controlled, gradual exposure",
+          "Aimed at long-term relief, not just symptom control",
+          "Personalized to your test results",
+          "Guided and monitored by a medical provider",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "How quickly will I know my results?",
@@ -336,6 +471,14 @@ export const services: Service[] = [
       {
         q: "What is immunotherapy?",
         a: "A treatment that helps your body gradually become less sensitive to allergens through controlled exposure, customized to your test results and monitored by a licensed medical provider.",
+      },
+      {
+        q: "Is allergy testing painful?",
+        a: "Most patients find it only mildly uncomfortable. The skin test uses tiny pricks just under the surface of the skin.",
+      },
+      {
+        q: "Can allergy testing help with digestive issues?",
+        a: "It can. Food sensitivity testing can point to foods that may be behind bloating, discomfort or inflammation.",
       },
     ],
     oldPaths: ["/allergy-testing-solutions.html", "/allergy-testing--solutions.html"],
@@ -364,6 +507,37 @@ export const services: Service[] = [
     helpsWithTitle: "Patients we often help",
     helpsWith: ["Fatigue and low energy", "Inflammation", "Sluggish digestion", "Weight management challenges", "Metabolic stress"],
     note: "We do not offer extreme juice-only cleanses or unsupervised programs.",
+    sections: [
+      {
+        title: "Personalized nutrition & supplementation",
+        body: "Recommendations are tailored to you and built into your overall care plan, not a one-size-fits-all diet.",
+        items: [
+          "Blood work analysis to find deficiencies or imbalances",
+          "Supplement protocols guided by a medical provider",
+          "Practical lifestyle and nutrition guidance",
+          "Support for metabolism, inflammation and energy",
+        ],
+      },
+      {
+        title: "Detox & metabolic support programs",
+        body: "Our at-home programs are completed under the guidance of an AFC medical provider and personalized to your labs, health history and goals.",
+        items: [
+          "A structured, medically guided at-home detox",
+          "Nutritional support throughout the program",
+          "A focus on lowering inflammation and supporting metabolism",
+          "Guidance on stress, sleep and hydration",
+        ],
+      },
+      {
+        title: "A whole-body approach",
+        items: [
+          "Clinical evaluation and lab results",
+          "Your existing conditions and lifestyle",
+          "Personalized nutrition, supplementation and detox",
+          "Integrated with pain management and physical rehab",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "Are your detox programs safe to do at home?",
@@ -372,6 +546,10 @@ export const services: Service[] = [
       {
         q: "Do I need a referral to start a nutrition or detox program?",
         a: "No, a referral is typically not needed. Our providers evaluate your needs and guide you from there.",
+      },
+      {
+        q: "Can AFC support my nutrition and weight management goals?",
+        a: "Yes. Nutrition and metabolic support often go hand in hand with weight management, and both can be part of the same plan.",
       },
     ],
     oldPaths: ["/nutrition-detox.html"],
@@ -405,6 +583,19 @@ export const services: Service[] = [
       "Long-term lifestyle sustainability",
       "Individualized care based on your health",
     ],
+    sections: [
+      {
+        title: "How we support weight management",
+        body: "Pain and limited mobility make it hard to stay active. We address what's holding you back so healthy routines become realistic.",
+        items: [
+          "Chronic pain and joint limits",
+          "Reduced mobility",
+          "Inflammation and musculoskeletal dysfunction",
+          "Hormonal imbalance and metabolic stress",
+          "Sleep, stress and lifestyle factors",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "How does excess weight affect joint pain?",
@@ -413,6 +604,10 @@ export const services: Service[] = [
       {
         q: "Can chiropractic care help with weight loss?",
         a: "It supports weight management by improving joint function, reducing pain, and restoring mobility — making it easier to stay active and consistent.",
+      },
+      {
+        q: "Why is it hard to lose weight when you're in pain?",
+        a: "Pain limits how much you can move, disrupts sleep and raises stress, all of which make weight harder to manage. Easing pain often makes everything else easier.",
       },
     ],
     oldPaths: ["/weight-loss.html"],
@@ -448,6 +643,16 @@ export const services: Service[] = [
       "Soft tissue injuries",
     ],
     note: "Available exclusively at our Desert Ridge clinic.",
+    sections: [
+      {
+        title: "Comfortable, non-invasive treatment",
+        items: [
+          "No needles, no incisions, no downtime",
+          "A gentle warming sensation during treatment",
+          "Sessions often fit into your regular appointment",
+        ],
+      },
+    ],
     faqs: [
       {
         q: "Does laser therapy hurt?",
