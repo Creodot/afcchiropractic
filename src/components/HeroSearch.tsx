@@ -88,8 +88,8 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
   };
 
   return (
-    <div className="container-x lg:grid lg:min-h-[min(640px,calc(100svh-var(--header-h)-12rem))] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
-      <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+    <div className="container-x lg:grid lg:min-h-[min(640px,calc(100svh-var(--header-h)-12rem))] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:flex-1 lg:gap-10">
+      <div className="flex flex-col items-center text-center lg:items-start lg:self-center lg:text-left">
         {heading}
         <div data-reveal data-delay="0.4" className="relative z-10 mt-9 flex w-full justify-center lg:justify-start">
           <div ref={root} className="relative w-full max-w-[860px] text-left">
@@ -226,7 +226,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
         </div>
       </div>
       {wide && (
-        <div className="relative h-full min-h-[560px]">
+        <div className="relative min-h-[560px] lg:-mt-8 lg:-mb-10">
           <div
             aria-hidden
             className="absolute inset-0 -z-10 [background-image:radial-gradient(circle,rgba(12,12,13,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,#000_25%,transparent_70%)]"
@@ -237,9 +237,9 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
               const c = areaConcern[slug];
               if (c) pickConcern(c);
             }}
-            className="absolute inset-0"
+            className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_80%,transparent)]"
           />
-          <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+          <p className="pointer-events-none absolute inset-x-0 bottom-14 text-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
             {area ? "Drag to rotate" : "Pick what hurts, or tap a bone"}
           </p>
         </div>
