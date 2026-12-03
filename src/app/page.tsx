@@ -181,19 +181,6 @@ function Hero() {
               The same practitioner every visit, at {locations.length} clinics across the Valley since {site.foundingYear}.
             </span>
           </p>
-          <p className="mt-10 text-[14px] text-muted">Treatments</p>
-          <ul className="mt-3 space-y-1.5 text-[15px]">
-            {services.slice(0, 5).map((s) => (
-              <li key={s.slug}>
-                <Link href={`/services/${s.slug}`} className="hover:text-red">
-                  {s.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/team" className="mt-8 inline-flex items-center gap-1 text-[15px] text-red hover:text-red-deep">
-            Meet all 30+ providers <ArrowRight className="size-4" />
-          </Link>
         </div>
       </div>
       <HeroWall className="hidden lg:grid" />

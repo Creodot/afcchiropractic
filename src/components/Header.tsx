@@ -4,10 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { ChevronRight, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, ChevronRight, Menu, Phone, X } from "lucide-react";
 import { Logo } from "./ui";
 import { nav, site } from "@/lib/site";
+import { locations } from "@/lib/locations";
 import { getLenis } from "./motion/SmoothScroll";
+
+const hints: Record<string, string> = {
+  "/services": "Chiropractic, rehab and medical care",
+  "/conditions": "Back, neck, sciatica, headaches and more",
+  "/locations": `${locations.length} clinics across the Valley`,
+  "/team": "30+ chiropractors and medical providers",
+  "/insurance": "Most plans, HSA and FSA accepted",
+  "/about": `Integrated care since ${site.foundingYear}`,
+};
 
 export function Header() {
   const pathname = usePathname();
@@ -97,61 +107,68 @@ export function Header() {
       </header>
 
       <div
-        aria-hidden
-        onClick={close}
-        className={clsx(
-          "fixed inset-0 z-[55] bg-ink/30 transition-opacity duration-300 lg:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-      />
-      <div
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
         className={clsx(
-          "fixed inset-y-0 left-0 z-[60] flex w-[78%] max-w-xs flex-col overflow-y-auto border-r border-line bg-white px-6 pb-8 transition-[transform,visibility] duration-300 ease-out lg:hidden",
-          open ? "visible translate-x-0" : "invisible -translate-x-full",
+          "fixed inset-0 z-[60] flex flex-col bg-white transition-[opacity,visibility] duration-300 lg:hidden",
+          open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
+        <div className="container-x flex h-[var(--header-h)] shrink-0 items-center justify-between">
           <Link href="/" onClick={close} aria-label="Home">
             <Logo mark />
           </Link>
-          <button type="button" onClick={close} aria-label="Close menu" className="-mr-2 grid size-10 place-items-center text-ink">
+          <button type="button" onClick={close} aria-label="Close menu" className="grid size-11 place-items-center rounded-full border border-line text-ink">
             <X className="size-5" />
           </button>
         </div>
-        <ul className="mt-6 space-y-3 text-[17px]">
-          {[{ label: "Home", href: "/" }, ...nav].map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={close}
-                className={isActive(item.href) ? "text-ink" : "text-muted hover:text-ink"}
+
+        <nav aria-label="Mobile" className="container-x min-h-0 flex-1 overflow-y-auto">
+          <ul className="divide-y divide-line border-b border-line">
+            {nav.map((item, i) => (
+              <li
+                key={item.href}
+                style={{ transitionDelay: open ? `${60 + i * 35}ms` : "0ms" }}
+                className={clsx("transition-[opacity,transform] duration-500 ease-out", open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0")}
               >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-10 space-y-3 text-[17px]">
-          <li>
-            <Link href="/book" onClick={close} className="text-red">
-              Book an appointment
-            </Link>
-          </li>
-          <li>
-            <a href={`tel:${site.phones.newPatients.tel}`} className="text-muted hover:text-ink">
-              New patients {site.phones.newPatients.label}
-            </a>
-          </li>
-          <li>
-            <a href={`tel:${site.phones.existingPatients.tel}`} className="text-muted hover:text-ink">
-              Existing patients {site.phones.existingPatients.label}
-            </a>
-          </li>
-        </ul>
+                <Link href={item.href} onClick={close} className="group flex items-center justify-between gap-4 py-4">
+                  <span>
+                    <span className={clsx("block text-[1.65rem] leading-tight tracking-[-0.03em]", isActive(item.href) ? "text-red" : "text-ink")}>
+                      {item.label}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-muted">{hints[item.href]}</span>
+                  </span>
+                  <ArrowUpRight className="size-5 shrink-0 text-faint transition-transform group-active:translate-x-0.5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div
+          className={clsx(
+            "container-x shrink-0 space-y-2.5 border-t border-line pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] transition-[opacity,transform] delay-200 duration-500 ease-out",
+            open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
+          )}
+        >
+          <Link href="/book" onClick={close} className="flex h-14 items-center justify-center gap-2 rounded-full bg-red text-[16px] font-medium text-white active:bg-red-deep">
+            <CalendarCheck className="size-5" /> Book an appointment
+          </Link>
+          <div className="divide-y divide-line rounded-2xl border border-line">
+            {[
+              { who: "New patients", phone: site.phones.newPatients },
+              { who: "Existing patients", phone: site.phones.existingPatients },
+            ].map(({ who, phone }) => (
+              <a key={phone.tel} href={`tel:${phone.tel}`} className="flex items-center gap-3 px-4 py-3 active:bg-bone-2">
+                <Phone className="size-4 text-red" />
+                <span className="flex-1 text-[14px] text-muted">{who}</span>
+                <span className="text-[15px] font-medium">{phone.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </>
   );
