@@ -40,7 +40,7 @@ export const site = {
     "Looking for a chiropractor near you? AFC Physical Medicine & Chiropractic has 9 Phoenix-area clinics for pain relief and injury recovery. Insurance accepted.",
   foundingYear: 1990,
   phones: {
-    newPatients: { label: "480-568-1837", tel: "+14805681837" },
+    newPatients: { label: "480-207-3628", tel: "+14802073628" },
     existingPatients: { label: "480-405-8081", tel: "+14804058081" },
   },
   referralFax: "888-503-3312",
