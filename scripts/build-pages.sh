@@ -5,11 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SERVER_ONLY=(src/app/api)
-# robots.txt and sitemap.xml are exported as static files, which needs an explicit `force-static`.
+# robots.txt, sitemap.xml and the Open Graph images are exported as static files, which needs an explicit `force-static`.
 # That option can't live in the source: the server build uses Cache Components, which rejects it.
-FORCE_STATIC=(src/app/robots.ts src/app/sitemap.ts)
+FORCE_STATIC=(src/app/robots.ts src/app/sitemap.ts src/app/opengraph-image.tsx src/app/{locations,services,conditions,blog}/[slug]/opengraph-image.tsx)
 # `instant` is a Cache Components option, which static export can't use.
-INSTANT=(src/app/services/[slug]/page.tsx src/app/locations/[slug]/page.tsx src/app/conditions/[slug]/page.tsx)
+INSTANT=(src/app/services/[slug]/page.tsx src/app/locations/[slug]/page.tsx src/app/conditions/[slug]/page.tsx src/app/blog/[slug]/page.tsx)
 STASH="$(mktemp -d)"
 restore() {
   for p in "${SERVER_ONLY[@]}" "${INSTANT[@]}" "${FORCE_STATIC[@]}"; do
@@ -34,6 +34,10 @@ GITHUB_PAGES=true pnpm build
 
 # Pages can't issue 301s, so every old-site URL gets a redirect stub page (see src/lib/legacy-redirects.ts).
 NEXT_PUBLIC_STATIC_DEMO=true node --no-warnings scripts/legacy-redirects.mjs out
+
+# Pages picks the Content-Type from the extension, so give the generated social images theirs and point the links at it.
+find out -type f -name opengraph-image -exec mv {} {}.png \;
+find out -type f \( -name '*.html' -o -name '*.txt' \) -exec perl -pi -e 's#/opengraph-image/?(?=[?"\\])#/opengraph-image.png#g' {} +
 
 # Let Pages serve the _next folder. (Search engines are kept out of the preview by the noindex robots
 # meta tag on every page; a robots.txt under a sub-path is not read by crawlers.)

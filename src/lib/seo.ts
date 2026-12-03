@@ -6,9 +6,12 @@ import type { Location } from "./locations";
 export const TITLE_SUFFIX = "AFC Chiropractic";
 const FULL_BRAND = "AFC Physical Medicine & Chiropractic";
 
-/** Default social card (1200 × 630), served from /public. Resolved against `metadataBase`, so the base path is applied. */
+/**
+ * Site-wide social card (1200 × 630), drawn by app/opengraph-image.tsx. Listed explicitly because a page's own
+ * `openGraph` object replaces the inherited file image; segments with their own opengraph-image still win.
+ */
 export const ogImage = {
-  url: "/og-default.png",
+  url: "/opengraph-image",
   width: 1200,
   height: 630,
   alt: "AFC Physical Medicine & Chiropractic Centers: 9 Phoenix-area chiropractic clinics",
@@ -23,17 +26,20 @@ export const ogImage = {
  *
  * @param title Page title without the brand; the layout template appends it. Pass `absoluteTitle` to opt out.
  * @param path  Root-relative canonical path, e.g. "/locations/mesa".
+ * @param ownImage The route has its own opengraph-image file; listing the default would override it.
  */
 export function pageMetadata({
   title,
   absoluteTitle,
   description,
   path,
+  ownImage = false,
 }: {
   title?: string;
   absoluteTitle?: string;
   description: string;
   path: string;
+  ownImage?: boolean;
 }): Metadata {
   const fullTitle = absoluteTitle ?? `${title} | ${TITLE_SUFFIX}`;
   return {
@@ -47,14 +53,13 @@ export function pageMetadata({
       url: path,
       title: fullTitle,
       description,
-      images: [ogImage],
+      ...(!ownImage && { images: [ogImage] }),
     },
     twitter: {
       card: "summary_large_image",
       site: site.twitterHandle,
       title: fullTitle,
       description,
-      images: [{ url: ogImage.url, alt: ogImage.alt }],
     },
   };
 }
@@ -88,6 +93,7 @@ export function locationMetadata(l: Location): Metadata {
     absoluteTitle: long.length <= 68 ? long : `${head} | ${TITLE_SUFFIX}`,
     description: `Chiropractor in ${place}, AZ. AFC ${l.name}: chiropractic care, physical medicine & rehab at ${l.street}, ${l.locality}. Call ${l.phone.label}.`,
     path: `/locations/${l.slug}`,
+    ownImage: true,
   });
 }
 
@@ -115,9 +121,22 @@ const seoTitles: Record<string, string> = {
   "/conditions/knee-pain": "Knee Pain Treatment & Chiropractic Care in Arizona",
   "/conditions/shoulder-pain": "Shoulder Pain Treatment & Chiropractor in Arizona",
   "/conditions/hip-pain": "Hip Pain Treatment & Chiropractic Care in Arizona",
+  "/conditions/elbow-pain": "Elbow Pain & Tennis Elbow Treatment in Arizona",
+  "/conditions/hand-wrist-pain": "Hand & Wrist Pain Treatment & Chiropractor in AZ",
+  "/conditions/leg-pain": "Leg Pain Treatment & Chiropractor in Arizona",
+  "/conditions/ankle-pain": "Ankle Pain Treatment & Chiropractor in Arizona",
+  "/conditions/foot-pain": "Foot Pain & Plantar Fasciitis Treatment in Arizona",
+  "/conditions/tmj": "TMJ & Jaw Pain Treatment in Arizona",
+  "/conditions/arthritis": "Arthritis Pain Treatment & Chiropractor in Arizona",
+  "/conditions/bursitis": "Bursitis Treatment & Chiropractor in Arizona",
+  "/conditions/fibromyalgia": "Fibromyalgia Treatment & Chiropractor in Arizona",
+  "/conditions/chronic-pain": "Chronic Pain Treatment & Chiropractor in Arizona",
+  "/conditions/sleep-disorders": "Chiropractor for Sleep Problems & Pain in Arizona",
+  "/conditions/allergies": "Allergy Treatment & Allergy Testing in Arizona",
+  "/conditions/high-blood-pressure": "High Blood Pressure & Chiropractic Care in Arizona",
 };
 
 /** Metadata for a service or condition detail page. Falls back to the page's own H1 title. */
 export function detailMetadata(path: string, fallbackTitle: string, description: string): Metadata {
-  return pageMetadata({ title: seoTitles[path] ?? fallbackTitle, description, path });
+  return pageMetadata({ title: seoTitles[path] ?? fallbackTitle, description, path, ownImage: true });
 }

@@ -80,7 +80,7 @@ export function Footer() {
             ))}
           </FooterCol>
           <FooterCol title="AFC">
-            {nav.map((n) => (
+            {[...nav, { label: "Blog", href: "/blog" }].map((n) => (
               <FooterLink key={n.href} href={n.href}>
                 {n.label}
               </FooterLink>

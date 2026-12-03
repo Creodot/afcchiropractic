@@ -132,30 +132,14 @@ const general: Record<string, string> = {
   "/fb-multilocation-online-booking.html": "/book",
   "/patient-portal.html": "/book",
   "/insurance-coverage.html": "/insurance",
-  "/afc-blog.html": "/conditions",
+  "/afc-blog.html": "/blog",
+  "/afc-blog": "/blog",
   // The group's privacy policy lives on afcmed.com (the old site linked there too).
   "/privacy-policy.html": "https://www.afcmed.com/privacy-policy.html",
   "/terms--condtions.html": "/",
 };
 
-/**
- * Blog posts (/afc-blog/<slug>). The new site has no blog, so each post goes to the page covering its topic.
- * First matching rule wins; anything unmatched falls back to /conditions.
- */
-const blogRules: [RegExp, string][] = [
-  [/insurance/, "/insurance"],
-  [/allerg|getting-sick/, "/services/allergy-testing"],
-  [/sciatica/, "/conditions/sciatica"],
-  [/knee/, "/conditions/knee-pain"],
-  [/c1-adjustment/, "/conditions/neck-pain"],
-  [/car-accident|personal-injury/, "/services/accident-injury"],
-  [/golf|pickleball|sports/, "/services/sports-medicine"],
-  [/physical-therapist/, "/services/physical-rehabilitation"],
-  [/back-pain|back-neck|spine|posture/, "/conditions/back-pain"],
-  [/chronic|wrist/, "/conditions"],
-  [/chiropract/, "/services/chiropractic-care"],
-];
-
+/** Blog posts (/afc-blog/<slug>): each moved to /blog/<slug> with the same slug (see blog.ts). */
 export const blogSlugs = [
   "c1-adjustment-cracking-high-blood-pressure",
   "bringing-knee-pain-relief-through-holistic-care",
@@ -213,13 +197,11 @@ export const blogSlugs = [
   "what-to-expect-at-your-first-chiropractic-appointment-a-step-by-step-guide",
 ];
 
-const blogTarget = (slug: string) => blogRules.find(([re]) => re.test(slug))?.[1] ?? "/conditions";
-
-/** Older blog URLs still linked from the old home page. */
+/** Older blog URLs still linked from the old home page → the same posts on the new blog. */
 const oldBlog: Record<string, string> = {
-  "/afcgotmyback/knee-pain-relief": "/conditions/knee-pain",
-  "/afcgotmyback/knee-pain-causes": "/conditions/knee-pain",
-  "/afcgotmyback/c1-adjustment": "/conditions/neck-pain",
+  "/afcgotmyback/knee-pain-relief": "/blog/bringing-knee-pain-relief-through-holistic-care",
+  "/afcgotmyback/knee-pain-causes": "/blog/the-top-3-knee-pain-causes",
+  "/afcgotmyback/c1-adjustment": "/blog/c1-adjustment-cracking-high-blood-pressure",
 };
 
 /** The full table: exact old path → new path (root-relative, no base path, no trailing slash). */
@@ -243,7 +225,7 @@ export function buildLegacyRedirects({
     ...legacyConditionRedirects,
     ...Object.fromEntries(Object.entries(bios).map(([old, slug]) => [old, loc(slug)])),
     ...perClinic,
-    ...Object.fromEntries(blogSlugs.map((slug) => [`/afc-blog/${slug}`, blogTarget(slug)])),
+    ...Object.fromEntries(blogSlugs.map((slug) => [`/afc-blog/${slug}`, `/blog/${slug}`])),
     ...oldBlog,
   };
 }
@@ -251,7 +233,8 @@ export function buildLegacyRedirects({
 /** Catch-alls for server deployments, applied after the exact table. A static host can't express these. */
 export const legacyPatterns = [
   { source: "/:name(.*-(?:dc|pa|pa-c|pa-c-rd)).html", destination: "/team", permanent: true },
-  // Temporary on purpose: a blog may return at these paths.
-  { source: "/afc-blog/:path*", destination: "/conditions", permanent: false },
-  { source: "/afcgotmyback/:path*", destination: "/conditions", permanent: false },
+  // Old blog pagination, category and archive pages → the blog index; any other post → the same slug on /blog.
+  { source: "/afc-blog/:kind(previous|category|archives)/:rest*", destination: "/blog", permanent: true },
+  { source: "/afc-blog/:slug", destination: "/blog/:slug", permanent: true },
+  { source: "/afcgotmyback/:path*", destination: "/blog", permanent: true },
 ];

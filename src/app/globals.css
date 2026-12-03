@@ -439,3 +439,30 @@ body:has([data-focus-page]) footer {
     animation: none;
   }
 }
+
+/* Accordions (AccordionMotion animates the height): content fades in on open, out on close; the icon turns back as soon as closing starts. */
+details[data-accordion][open]:not([data-closing]) > :not(summary) {
+  animation: acc-in 0.45s var(--ease-out-expo) both;
+}
+details[data-accordion] > :not(summary) {
+  transition: opacity 0.25s ease;
+}
+details[data-accordion][data-closing] > :not(summary) {
+  opacity: 0;
+}
+details[data-accordion][data-closing] [data-acc-icon] {
+  rotate: 0deg;
+  background-color: transparent;
+  color: inherit;
+}
+@keyframes acc-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[data-accordion][open] > :not(summary) {
+    animation: none;
+  }
+}

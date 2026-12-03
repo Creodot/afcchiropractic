@@ -3,6 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 import { services } from "@/lib/services";
 import { conditions } from "@/lib/conditions";
 import { locations } from "@/lib/locations";
+import { blogPosts, postImage } from "@/lib/blog";
 
 type Entry = MetadataRoute.Sitemap[number];
 
@@ -26,5 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/insurance", 0.7),
     u("/team", 0.6),
     u("/about", 0.6),
+    u("/blog", 0.6, "weekly"),
+    ...blogPosts.map((p) => ({ ...u(`/blog/${p.slug}`, 0.5, "yearly", [postImage(p).src]), lastModified: p.date })),
   ];
 }

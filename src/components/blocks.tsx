@@ -10,10 +10,10 @@ export function FaqList({ faqs, className }: { faqs: Faq[]; className?: string }
   return (
     <div className={clsx("divide-y divide-ink/10", className)} data-reveal-stagger>
       {faqs.map((f) => (
-        <details key={f.q} className="group py-1 [&_summary::-webkit-details-marker]:hidden">
+        <details key={f.q} data-accordion className="group py-1 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg font-medium leading-snug tracking-[-0.01em] lg:text-xl">
             {f.q}
-            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-ink/15 transition-[transform,background-color] duration-500 group-open:rotate-45 group-open:bg-ink group-open:text-bone">
+            <span data-acc-icon className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-ink/15 transition-[transform,background-color] duration-500 group-open:rotate-45 group-open:bg-ink group-open:text-bone">
               <Plus className="size-4" />
             </span>
           </summary>

@@ -47,7 +47,7 @@ export default async function ConditionPage({ params }: PageProps<"/conditions/[
       </PageHero>
 
       <section className="container-x pb-12">
-        <div data-reveal className="prose-afc max-w-4xl space-y-0 text-xl leading-relaxed text-ink-soft lg:text-2xl lg:leading-[1.45]">
+        <div data-reveal className="prose-afc max-w-4xl text-xl leading-relaxed text-ink-soft lg:text-2xl lg:leading-[1.45]">
           {c.intro.map((p) => (
             <p key={p.slice(0, 20)}>{p}</p>
           ))}
@@ -79,7 +79,7 @@ export default async function ConditionPage({ params }: PageProps<"/conditions/[
             eyebrow="How we help"
             title={
               <>
-                Treatments for <em>{c.name.toLowerCase()}</em>
+                Treatments for <em>{c.name.replace(/\b[A-Z][a-z]/g, (w) => w.toLowerCase())}</em>
               </>
             }
             intro="Your plan depends on your evaluation. These are the services most often involved."

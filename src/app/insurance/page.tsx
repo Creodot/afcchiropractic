@@ -178,7 +178,7 @@ export default function InsurancePage() {
         <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10" data-reveal-stagger>
           {carriers.map((c) =>
             c.note ? (
-              <details key={c.name} className="group [&_summary::-webkit-details-marker]:hidden">
+              <details key={c.name} data-accordion className="group [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6">
                   <span className="text-2xl font-medium tracking-[-0.02em] lg:text-4xl">{c.name}</span>
                   <span className="text-sm text-muted group-open:hidden">{c.plans ? `${c.plans.length} plans listed` : "Details"}</span>

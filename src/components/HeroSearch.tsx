@@ -289,6 +289,7 @@ const nearMeLabel = {
   idle: "Use my location",
   locating: "Finding your nearest clinic…",
   failed: "Couldn’t get your location, pick below",
+  denied: "Location is off for this site, pick below",
 };
 
 /** Phone flow: full-screen "What hurts?" list, then a full-screen clinic list that books on tap. */
@@ -313,8 +314,8 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
     setGeo("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => onClinic(nearestClinic(c.latitude, c.longitude)),
-      () => setGeo("failed"),
-      { timeout: 10000 },
+      (e) => setGeo(e.code === e.PERMISSION_DENIED ? "denied" : "failed"),
+      { timeout: 15000, maximumAge: 300000 },
     );
   };
 

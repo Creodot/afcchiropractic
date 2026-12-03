@@ -14,6 +14,7 @@ const geoLabel = {
   idle: "Find my nearest clinic",
   locating: "Locating…",
   failed: "Location unavailable, pick a clinic",
+  denied: "Location is off, pick a clinic",
 };
 
 export function ClinicMap() {
@@ -29,8 +30,8 @@ export function ClinicMap() {
         setActive(nearestClinic(c.latitude, c.longitude));
         setGeo("idle");
       },
-      () => setGeo("failed"),
-      { timeout: 10000 },
+      (e) => setGeo(e.code === e.PERMISSION_DENIED ? "denied" : "failed"),
+      { timeout: 15000, maximumAge: 300000 },
     );
   };
 

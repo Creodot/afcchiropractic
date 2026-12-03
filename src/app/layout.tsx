@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileBookBar } from "@/components/MobileBookBar";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { AccordionMotion } from "@/components/motion/AccordionMotion";
 import { JsonLd } from "@/components/ui";
 import { orgSchema, websiteSchema } from "@/lib/schema";
 
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SmoothScroll />
+        <AccordionMotion />
         <Header />
         <main id="main">{children}</main>
         <Footer />

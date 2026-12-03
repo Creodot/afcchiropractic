@@ -15,6 +15,8 @@ const CONTEXT = "https://schema.org";
 const ORG_ID = absoluteUrl("/#org");
 const WEBSITE_ID = absoluteUrl("/#website");
 const clinicId = (slug: string) => absoluteUrl(`/locations/${slug}#clinic`);
+const BLOG_ID = absoluteUrl("/blog#blog");
+const postUrl = (slug: string) => absoluteUrl(`/blog/${slug}`);
 const dayUrl = (d: keyof typeof dayNames) => `https://schema.org/${dayNames[d]}`;
 
 /** schema.org has no "Chiropractic" MedicalSpecialty; these are the closest valid enumeration members. */
@@ -323,6 +325,48 @@ export function teamSchema() {
       "@type": "ListItem",
       position: i + 1,
       item: personSchema(p),
+    })),
+  };
+}
+
+/** One blog post. AFC (the organization) is both author and publisher, as on the old blog ("AFC Chiropractors"). */
+export function blogPostingSchema(p: { slug: string; title: string; description: string; date: string; image: string }) {
+  const url = postUrl(p.slug);
+  return {
+    "@context": CONTEXT,
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    url,
+    mainEntityOfPage: url,
+    headline: p.title.length > 110 ? `${p.title.slice(0, 107)}…` : p.title,
+    description: p.description,
+    image: absoluteUrl(p.image),
+    datePublished: p.date,
+    dateModified: p.date,
+    inLanguage: "en-US",
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": BLOG_ID },
+  };
+}
+
+/** The blog itself, listing its posts. */
+export function blogSchema(posts: { slug: string; title: string; date: string }[]) {
+  return {
+    "@context": CONTEXT,
+    "@type": "Blog",
+    "@id": BLOG_ID,
+    url: absoluteUrl("/blog"),
+    name: "AFC Chiropractic Blog",
+    inLanguage: "en-US",
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORG_ID },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      "@id": `${postUrl(p.slug)}#article`,
+      headline: p.title,
+      url: postUrl(p.slug),
+      datePublished: p.date,
     })),
   };
 }
