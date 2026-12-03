@@ -81,24 +81,26 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="relative flex flex-col bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+4.5rem)] lg:pb-12">
-      <div className="container-x flex flex-col items-center text-center">
-        <h1
-          data-hero
-          aria-label="Where does it hurt?"
-          className="display text-[3.1rem] leading-[1] tracking-[-0.05em] sm:text-7xl lg:text-[5.75rem]"
-        >
-          <span aria-hidden>
-            <W>Where</W> <W>does</W> <W>it</W> <W className="text-red">hurt?</W>
-          </span>
-        </h1>
-        <p data-reveal data-delay="0.3" className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-ink-soft lg:text-[19px]">
-          Tell us, and we’ll match you with a chiropractor and medical provider at the clinic nearest you.
-        </p>
-        <div data-reveal data-delay="0.4" className="relative z-10 mt-9 flex w-full justify-center">
-          <HeroSearch />
-        </div>
-      </div>
+    <section className="relative flex flex-col bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+2rem)] lg:pb-12">
+      <HeroSearch
+        heading={
+          <>
+            <h1
+              data-hero
+              aria-label="Where does it hurt?"
+              className="display text-[3.1rem] leading-[1] tracking-[-0.05em] sm:text-7xl lg:text-[5.5rem]"
+            >
+              <span aria-hidden>
+                <W>Where</W> <W>does</W> <W>it</W> <br className="hidden lg:inline" />
+                <W className="text-red">hurt?</W>
+              </span>
+            </h1>
+            <p data-reveal data-delay="0.3" className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-ink-soft lg:text-[19px]">
+              Tell us, and we’ll match you with a chiropractor and medical provider at the clinic nearest you.
+            </p>
+          </>
+        }
+      />
 
       <InsurerMarquee />
     </section>

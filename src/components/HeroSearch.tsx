@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -8,6 +8,7 @@ import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LocateFixed,
 import { locations } from "@/lib/locations";
 import { nearestClinic } from "@/lib/geo";
 import { getLenis } from "./motion/SmoothScroll";
+import { SkeletonCanvas } from "./skeleton/SkeletonCanvas";
 
 const concerns = [
   "Lower back pain",
@@ -22,15 +23,41 @@ const concerns = [
   "Something else",
 ];
 
+/** Which part of the 3D skeleton each reason lights up (condition slugs from skeleton/anatomy.ts). */
+const concernArea: Record<string, string> = {
+  "Lower back pain": "back-pain",
+  "Neck pain": "neck-pain",
+  Sciatica: "sciatica",
+  "Headaches & migraines": "headaches",
+  "Shoulder & joint pain": "shoulder-pain",
+  "Car accident injury": "whiplash",
+  "Sports injury": "knee-pain",
+};
+const areaConcern: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(concernArea).map(([c, a]) => [a, c])),
+  "hip-pain": "Shoulder & joint pain",
+};
+
 type Menu = "concern" | "clinic" | null;
 
-export function HeroSearch() {
+const wideQuery = "(min-width: 1024px)";
+const subscribeWide = (cb: () => void) => {
+  const mq = window.matchMedia(wideQuery);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
+/** Hero body: the heading slot, the search, and (desktop only) a 3D skeleton that shows the area you pick. */
+export function HeroSearch({ heading }: { heading: ReactNode }) {
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const clinicButton = useRef<HTMLButtonElement>(null);
   const [concern, setConcern] = useState("");
   const [menu, setMenu] = useState<Menu>(null);
   const [sheet, setSheet] = useState<Menu>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(wideQuery).matches, () => false);
+  const area = preview ?? concernArea[concern] ?? null;
 
   useEffect(() => {
     if (!menu) return;
@@ -57,134 +84,164 @@ export function HeroSearch() {
   const pickConcern = (c: string) => {
     setConcern(c);
     setMenu("clinic");
-    clinicButton.current?.focus();
+    clinicButton.current?.focus({ preventScroll: true });
   };
 
   return (
-    <div ref={root} className="relative w-full max-w-[860px] text-left">
-      <button
-        type="button"
-        onClick={() => setSheet("concern")}
-        className="flex h-[60px] w-full items-center gap-3 rounded-full border border-line bg-white pr-2 pl-5 text-left shadow-[0_24px_50px_-24px_rgba(12,12,13,0.35)] sm:hidden"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[12px] font-medium">What hurts?</span>
-          <span className="block truncate text-[15px] text-faint">Lower back, neck, headaches…</span>
-        </span>
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-red text-white">
-          <Search className="size-5" />
-        </span>
-      </button>
-      {sheet && (
-        <MobileSheet
-          step={sheet}
-          concern={concern}
-          onClose={() => setSheet(null)}
-          onBack={() => setSheet("concern")}
-          onConcern={(c) => {
-            setConcern(c);
-            setSheet("clinic");
-          }}
-          onClinic={book}
-        />
-      )}
+    <div className="container-x lg:grid lg:min-h-[min(640px,calc(100svh-var(--header-h)-12rem))] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+      <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+        {heading}
+        <div data-reveal data-delay="0.4" className="relative z-10 mt-9 flex w-full justify-center lg:justify-start">
+          <div ref={root} className="relative w-full max-w-[860px] text-left">
+            <button
+              type="button"
+              onClick={() => setSheet("concern")}
+              className="flex h-[60px] w-full items-center gap-3 rounded-full border border-line bg-white pr-2 pl-5 text-left shadow-[0_24px_50px_-24px_rgba(12,12,13,0.35)] sm:hidden"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12px] font-medium">What hurts?</span>
+                <span className="block truncate text-[15px] text-faint">Lower back, neck, headaches…</span>
+              </span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-red text-white">
+                <Search className="size-5" />
+              </span>
+            </button>
+            {sheet && (
+              <MobileSheet
+                step={sheet}
+                concern={concern}
+                onClose={() => setSheet(null)}
+                onBack={() => setSheet("concern")}
+                onConcern={(c) => {
+                  setConcern(c);
+                  setSheet("clinic");
+                }}
+                onClinic={book}
+              />
+            )}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          book();
-        }}
-        className="hidden items-center gap-2 rounded-full border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex"
-      >
-        <MenuTrigger
-          label="What hurts"
-          open={menu === "concern"}
-          onToggle={() => setMenu(menu === "concern" ? null : "concern")}
-          className="flex-[1.2]"
-        >
-          <span className={clsx("truncate pr-6 text-[15px]", concern ? "text-ink" : "text-ink-soft")}>
-            {concern || "Choose what hurts"}
-          </span>
-        </MenuTrigger>
-        <span aria-hidden className="h-9 w-px bg-line" />
-        <MenuTrigger
-          ref={clinicButton}
-          label="Nearest clinic"
-          open={menu === "clinic"}
-          onToggle={() => setMenu(menu === "clinic" ? null : "clinic")}
-          className="flex-1"
-        >
-          <span className="text-[15px] text-ink-soft">Choose a clinic</span>
-        </MenuTrigger>
-        <button
-          type="submit"
-          className="h-14 shrink-0 rounded-full bg-red px-7 text-[16px] font-medium text-white transition-colors hover:bg-red-deep"
-        >
-          Book a visit
-        </button>
-      </form>
-
-      {menu === "concern" && (
-        <div
-          role="listbox"
-          aria-label="Common reasons"
-          className="menu-pop absolute top-full left-0 z-20 mt-3 w-[440px] rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
-        >
-          <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">Common reasons</p>
-          <div className="grid grid-cols-2 gap-0.5">
-            {concerns.map((c) => (
-              <button
-                key={c}
-                type="button"
-                role="option"
-                aria-selected={concern === c}
-                onClick={() => pickConcern(c)}
-                className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] text-ink-soft outline-none transition-colors hover:bg-bone-2 hover:text-ink focus-visible:bg-bone-2 focus-visible:text-ink"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                book();
+              }}
+              className="hidden items-center gap-2 rounded-full border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex"
+            >
+              <MenuTrigger
+                label="What hurts"
+                open={menu === "concern"}
+                onToggle={() => setMenu(menu === "concern" ? null : "concern")}
+                className="flex-[1.2]"
               >
-                {c}
-                {concern === c && <Check className="size-4 shrink-0 text-red" />}
+                <span className={clsx("truncate pr-6 text-[15px]", concern ? "text-ink" : "text-ink-soft")}>
+                  {concern || "Choose what hurts"}
+                </span>
+              </MenuTrigger>
+              <span aria-hidden className="h-9 w-px bg-line" />
+              <MenuTrigger
+                ref={clinicButton}
+                label="Nearest clinic"
+                open={menu === "clinic"}
+                onToggle={() => setMenu(menu === "clinic" ? null : "clinic")}
+                className="flex-1"
+              >
+                <span className="text-[15px] text-ink-soft">Choose a clinic</span>
+              </MenuTrigger>
+              <button
+                type="submit"
+                className="h-14 shrink-0 rounded-full bg-red px-7 text-[16px] font-medium text-white transition-colors hover:bg-red-deep"
+              >
+                Book a visit
               </button>
-            ))}
+            </form>
+
+            {menu === "concern" && (
+              <div
+                role="listbox"
+                aria-label="Common reasons"
+                className="menu-pop absolute top-full left-0 z-20 mt-3 w-[440px] rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
+              >
+                <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">Common reasons</p>
+                <div className="grid grid-cols-2 gap-0.5">
+                  {concerns.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="option"
+                      aria-selected={concern === c}
+                      onClick={() => pickConcern(c)}
+                      onPointerEnter={() => setPreview(concernArea[c] ?? null)}
+                      onPointerLeave={() => setPreview(null)}
+                      onFocus={() => setPreview(concernArea[c] ?? null)}
+                      onBlur={() => setPreview(null)}
+                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] text-ink-soft outline-none transition-colors hover:bg-bone-2 hover:text-ink focus-visible:bg-bone-2 focus-visible:text-ink"
+                    >
+                      {c}
+                      {concern === c && <Check className="size-4 shrink-0 text-red" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {menu === "clinic" && (
+              <div
+                role="listbox"
+                aria-label="Clinics"
+                className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-[460px] overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
+              >
+                <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">
+                  {concern ? (
+                    <>
+                      Booking for <span className="text-ink">{concern.toLowerCase()}</span> · pick a clinic to continue
+                    </>
+                  ) : (
+                    "Pick a clinic to continue"
+                  )}
+                </p>
+                {locations.map((l) => (
+                  <button
+                    key={l.slug}
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    onClick={() => book(l.slug)}
+                    className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-bone-2 focus-visible:bg-bone-2"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bone-2 text-muted transition-colors group-hover:bg-red group-hover:text-white">
+                      <MapPin className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-medium text-ink">{l.name}</span>
+                      <span className="block truncate text-[13px] text-muted">
+                        {l.street}, {l.locality}
+                      </span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-red" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      )}
-
-      {menu === "clinic" && (
-        <div
-          role="listbox"
-          aria-label="Clinics"
-          className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-[460px] overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
-        >
-          <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">
-            {concern ? (
-              <>
-                Booking for <span className="text-ink">{concern.toLowerCase()}</span> · pick a clinic to continue
-              </>
-            ) : (
-              "Pick a clinic to continue"
-            )}
+      </div>
+      {wide && (
+        <div className="relative h-full min-h-[560px]">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 [background-image:radial-gradient(circle,rgba(12,12,13,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,#000_25%,transparent_70%)]"
+          />
+          <SkeletonCanvas
+            active={area}
+            onPick={(slug) => {
+              const c = areaConcern[slug];
+              if (c) pickConcern(c);
+            }}
+            className="absolute inset-0"
+          />
+          <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+            {area ? "Drag to rotate" : "Pick what hurts, or tap a bone"}
           </p>
-          {locations.map((l) => (
-            <button
-              key={l.slug}
-              type="button"
-              role="option"
-              aria-selected={false}
-              onClick={() => book(l.slug)}
-              className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-bone-2 focus-visible:bg-bone-2"
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bone-2 text-muted transition-colors group-hover:bg-red group-hover:text-white">
-                <MapPin className="size-4" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium text-ink">{l.name}</span>
-                <span className="block truncate text-[13px] text-muted">
-                  {l.street}, {l.locality}
-                </span>
-              </span>
-              <ArrowRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-red" />
-            </button>
-          ))}
         </div>
       )}
     </div>
