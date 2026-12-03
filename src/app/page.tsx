@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, Check, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { Button, JsonLd } from "@/components/ui";
 import { FaqList, faqSchema } from "@/components/blocks";
 import { PainExplorer } from "@/components/PainExplorer";
@@ -69,17 +69,6 @@ export default function Home() {
 
       <Chapter
         n={4}
-        label="Coverage"
-        title="Most major insurance."
-        sub="Verified before you commit."
-        body="We check your benefits up front and walk you through what’s covered, before treatment starts. HSA, FSA and CareCredit are welcome too."
-        link={{ href: "/insurance", label: "Insurance details" }}
-      >
-        <CoverageStage />
-      </Chapter>
-
-      <Chapter
-        n={5}
         label="Nearby"
         title="Nine clinics."
         sub="One around the corner."
@@ -88,8 +77,6 @@ export default function Home() {
       >
         <ClinicMap />
       </Chapter>
-
-      <Story />
 
       <section className="container-x py-20 lg:py-28">
         <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
@@ -427,96 +414,7 @@ function TeamStage() {
   );
 }
 
-function CoverageStage() {
-  const rows = [
-    { k: "Eligibility", v: "Checked before your visit" },
-    { k: "Chiropractic & rehab benefits", v: "Reviewed with you" },
-    { k: "Deductible & copay", v: "Explained up front" },
-    { k: "HSA / FSA / CareCredit", v: "Accepted" },
-  ];
-  return (
-    <div className="grid items-center gap-6 p-3 sm:p-6 lg:grid-cols-12 lg:gap-10 lg:p-14">
-      <Contours className="absolute inset-0 -z-10 size-full text-ink/[0.06]" lines={24} />
-      <div className="ui-card p-5 sm:p-7 lg:col-span-6">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 text-[15px] font-medium">
-            <ShieldCheck className="size-4 text-red" /> Benefits check
-          </span>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-medium text-emerald-700">Verified</span>
-        </div>
-        <dl className="mt-5 divide-y divide-line border-y border-line text-[14px]">
-          {rows.map((r) => (
-            <div key={r.k} className="flex flex-col gap-0.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <dt className="text-ink-soft">{r.k}</dt>
-              <dd className="flex items-center gap-1.5 font-medium">
-                <Check className="size-3.5 text-red" /> {r.v}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4 text-[12px] text-muted">
-          Illustration of our process. Coverage depends on your plan. We’ll confirm yours by phone.
-        </p>
-      </div>
-      <ul data-reveal-stagger className="flex flex-wrap gap-2 lg:col-span-6">
-        {insurers.map(({ name }) => (
-          <li key={name} className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            {name}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/* ───────────────────────── Story & team ───────────────────────── */
-
-function Story() {
-  return (
-    <section className="container-x py-14 lg:py-24">
-      <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
-        <div className="lg:col-span-6">
-          <p data-reveal className="text-[13px] text-muted">
-            Our story
-          </p>
-          <h2 data-split className="display mt-3 text-[1.9rem] lg:text-[2.6rem]">
-            It started on a bus. <em className="block">Family-feel care, backed by a team.</em>
-          </h2>
-          <div data-reveal className="prose-afc mt-6 max-w-lg text-[17px] leading-relaxed text-ink-soft">
-            <p>
-              Dr. Kevin Wall and Dr. Josh Bock met on a bus to a training seminar in San Francisco. Both ran Arizona
-              practices bursting at the seams, and realized they shared the same ideas about patient care.
-            </p>
-            <p>
-              They joined forces, and AFC grew to nine clinics Valley-wide. What hasn’t changed: no rotating network of
-              strangers. You’re scheduled with a practitioner you’ll see every time.
-            </p>
-          </div>
-          <div data-reveal className="mt-8">
-            <Button href="/about" variant="outline">
-              Read our story
-            </Button>
-          </div>
-        </div>
-        <div className="lg:col-span-5 lg:col-start-8">
-          <div className="stage p-2">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.35rem]">
-              <div data-parallax="0.1" className="absolute -inset-y-[8%] inset-x-0">
-                <Image
-                  src="/photos/team-candid.jpg"
-                  alt="AFC team members at the East Mesa clinic"
-                  fill
-                  sizes="(min-width:1024px) 40vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+/* ───────────────────────── Team ───────────────────────── */
 
 function TeamCarousel() {
   const faces = team.filter((_, i) => i % 3 === 0).slice(0, 8);

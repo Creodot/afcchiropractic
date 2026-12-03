@@ -45,9 +45,9 @@ export function Header() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 bg-white">
-        <div className="container-x grid h-[var(--header-h)] grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-          <div className="flex items-center gap-2 justify-self-start">
+      <header className="fixed inset-x-3 top-3 z-50 lg:top-[18px]">
+        <div className="mx-auto flex h-[58px] max-w-[1040px] items-center justify-between gap-6 rounded-full border border-ink/[0.08] bg-white/90 pr-[7px] pl-2.5 shadow-[0_12px_40px_-12px_rgba(12,12,13,0.25)] backdrop-blur-md lg:h-[60px] lg:pr-2.5 lg:pl-[22px]">
+          <div className="flex items-center gap-1">
             {path !== "/book" && (
               <button
                 type="button"
@@ -55,7 +55,7 @@ export function Header() {
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
-                className="-ml-2 grid size-10 place-items-center text-ink lg:hidden"
+                className="grid size-11 place-items-center text-ink lg:hidden"
               >
                 {open ? <X className="size-6" /> : <Menu className="size-6" />}
               </button>
@@ -66,12 +66,12 @@ export function Header() {
           </div>
 
           {path === "/book" ? (
-            <Link href="/" aria-label="Close booking" className="grid size-10 place-items-center justify-self-end text-ink hover:text-red lg:col-start-3">
+            <Link href="/" aria-label="Close booking" className="grid size-11 place-items-center text-ink hover:text-red">
               <X className="size-5" />
             </Link>
           ) : (
             <>
-              <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+              <nav aria-label="Main" className="hidden items-center gap-5 lg:flex xl:gap-7">
                 {nav.map((item) => (
                   <Link
                     key={item.href}
@@ -83,24 +83,19 @@ export function Header() {
                 ))}
               </nav>
 
-              <div className="flex items-center justify-self-end gap-6">
-                <a href={`tel:${site.phones.newPatients.tel}`} className="hidden text-[14px] text-ink hover:text-red lg:inline">
-                  {site.phones.newPatients.label}
-                </a>
-                <Link
-                  href="/book"
-                  className="hidden h-9 items-center gap-1 rounded-full bg-red pl-4 pr-3 text-[14px] font-medium text-white transition-colors hover:bg-red-deep lg:inline-flex"
-                >
-                  Book an appointment <ChevronRight className="size-4" />
-                </Link>
-                <a
-                  href={`tel:${site.phones.newPatients.tel}`}
-                  aria-label={`Call ${site.phones.newPatients.label}`}
-                  className="grid size-11 place-items-center rounded-full bg-red text-white transition-colors hover:bg-red-deep lg:hidden"
-                >
-                  <Phone className="size-5" />
-                </a>
-              </div>
+              <Link
+                href="/book"
+                className="hidden h-10 items-center gap-1 rounded-full bg-red pr-3.5 pl-[18px] text-[14px] font-medium text-white transition-colors hover:bg-red-deep lg:inline-flex"
+              >
+                Book an appointment <ChevronRight className="size-4" />
+              </Link>
+              <a
+                href={`tel:${site.phones.newPatients.tel}`}
+                aria-label={`Call ${site.phones.newPatients.label}`}
+                className="grid size-11 place-items-center rounded-full bg-red text-white transition-colors hover:bg-red-deep lg:hidden"
+              >
+                <Phone className="size-5" />
+              </a>
             </>
           )}
         </div>
@@ -112,7 +107,7 @@ export function Header() {
         aria-modal="true"
         aria-label="Menu"
         className={clsx(
-          "fixed inset-x-0 top-[var(--header-h)] bottom-0 z-40 flex flex-col bg-white transition-[opacity,visibility] duration-300 lg:hidden",
+          "fixed inset-0 z-40 flex flex-col bg-white pt-[var(--header-h)] transition-[opacity,visibility] duration-300 lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >

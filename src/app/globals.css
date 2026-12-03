@@ -25,11 +25,11 @@
 @layer base {
   :root {
     color-scheme: light;
-    --header-h: 64px;
+    --header-h: 76px;
   }
   @media (min-width: 1024px) {
     :root {
-      --header-h: 80px;
+      --header-h: 88px;
     }
   }
   html {
