@@ -86,7 +86,6 @@ export default function Home() {
       </Chapter>
 
       <Story />
-      <TeamStrip />
 
       <section className="container-x py-20 lg:py-28">
         <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
@@ -147,12 +146,8 @@ function Hero() {
         </Button>
       </div>
       <div className="mt-14 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-center">
-        <div data-reveal data-delay="0.55" className="grid grid-cols-2 gap-3 lg:col-span-8 lg:gap-4">
-          {["/photos/chiro-adjustment.jpg", "/photos/rehab-exercise.jpg"].map((src) => (
-            <div key={src} className="relative aspect-[4/5] overflow-hidden rounded-md bg-bone-2">
-              <Image src={src} alt="" fill priority sizes="(min-width:1024px) 33vw, 50vw" className="object-cover" />
-            </div>
-          ))}
+        <div data-reveal data-delay="0.55" className="min-w-0 lg:col-span-8">
+          <TeamCarousel />
         </div>
         <div data-reveal className="lg:col-span-4">
           <p className="text-[1.6rem] leading-[1.25] tracking-[-0.02em] lg:text-[1.75rem]">
@@ -171,6 +166,9 @@ function Hero() {
               </li>
             ))}
           </ul>
+          <Link href="/team" className="mt-8 inline-flex items-center gap-1 text-[15px] text-red hover:text-red-deep">
+            Meet all 30+ providers <ArrowRight className="size-4" />
+          </Link>
         </div>
       </div>
     </section>
@@ -499,42 +497,30 @@ function Story() {
   );
 }
 
-function TeamStrip() {
+function TeamCarousel() {
   const faces = team.filter((_, i) => i % 3 === 0).slice(0, 8);
   return (
-    <section className="container-x py-14 lg:py-20">
-      <div className="hairline flex flex-col gap-6 pt-10 lg:flex-row lg:items-end lg:justify-between lg:pt-14">
-        <h2 data-split className="display text-[1.9rem] lg:text-[2.6rem]">
-          The people behind the plan. <em className="block">30+ providers across nine clinics.</em>
-        </h2>
-        <Button href="/team" variant="outline" className="self-start lg:self-auto">
-          Meet everyone
-        </Button>
-      </div>
-      <div
-        data-reveal-stagger
-        className="no-scrollbar -mx-5 mt-10 flex snap-x gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-4 md:px-0 lg:mt-14 lg:grid-cols-8"
-      >
-        {faces.map((m) => (
-          <figure key={m.name} className="group w-[40vw] shrink-0 snap-start md:w-auto">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-bone-2">
-              <Image
-                src={m.image}
-                alt={`${m.name}, ${m.credentials}`}
-                fill
-                sizes="(min-width:1024px) 12vw, (min-width:768px) 25vw, 40vw"
-                className="object-cover object-top grayscale transition-[filter,transform] duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
-              />
-            </div>
-            <figcaption className="mt-3 text-[13px]">
-              <span className="block font-medium">
-                {m.name}, {m.credentials}
-              </span>
-              <span className="text-muted">{locations.find((l) => l.slug === m.location)?.name}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0">
+      {faces.map((m, i) => (
+        <figure key={m.name} className="group w-[42vw] shrink-0 snap-start sm:w-[30vw] lg:w-[calc((100%-2rem)/3)]">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-bone-2">
+            <Image
+              src={m.image}
+              alt={`${m.name}, ${m.credentials}`}
+              fill
+              priority={i < 3}
+              sizes="(min-width:1024px) 20vw, (min-width:640px) 30vw, 42vw"
+              className="object-cover object-top grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+            />
+          </div>
+          <figcaption className="mt-3 text-[13px] lg:text-[14px]">
+            <span className="block font-medium">
+              {m.name}, {m.credentials}
+            </span>
+            <span className="text-muted">{locations.find((l) => l.slug === m.location)?.name}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }
