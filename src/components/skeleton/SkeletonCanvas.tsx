@@ -168,9 +168,13 @@ export function SkeletonCanvas({ active, onPick, className }: Props) {
         }
         dragging = false;
       };
+      const onCancel = () => {
+        dragging = false;
+      };
       renderer.domElement.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
 
       // Only render while on screen
       let visible = false;
@@ -261,6 +265,7 @@ export function SkeletonCanvas({ active, onPick, className }: Props) {
         renderer.domElement.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
         scene.traverse((o) => {
           const mesh = o as import("three").Mesh;
           mesh.geometry?.dispose();

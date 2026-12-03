@@ -70,6 +70,26 @@ const empty: Answers = {
   smsOptIn: false,
 };
 
+function todayInPhoenix(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" });
+}
+
+function stepsFor(a: Answers): StepId[] {
+  return [
+    "location",
+    "reason",
+    "firstName",
+    "lastName",
+    "phone",
+    "email",
+    "when",
+    "contactTime",
+    "insured",
+    ...(a.insured === "yes" ? (["insuranceCompany"] as const) : []),
+    "review",
+  ];
+}
+
 function errorFor(id: StepId, a: Answers): string {
   switch (id) {
     case "location":
@@ -85,7 +105,9 @@ function errorFor(id: StepId, a: Answers): string {
       return /^\S+@\S+\.\S+$/.test(a.email.trim()) ? "" : "Hmm… that email doesn’t look right";
     case "when":
       if (!a.when) return "Please pick one";
-      return a.when === pickDate && !a.date ? "Please choose a date" : "";
+      if (a.when !== pickDate) return "";
+      if (!a.date) return "Please choose a date";
+      return a.date < todayInPhoenix() ? "Please choose today or a later date" : "";
     case "contactTime":
       return a.contactTime ? "" : "Please pick one";
     case "insured":
@@ -108,6 +130,7 @@ export function BookingForm() {
   const [dir, setDir] = useState<1 | -1>(1);
   const [error, setError] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const [editing, setEditing] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const advanceTimer = useRef(0);
 
@@ -125,20 +148,9 @@ export function BookingForm() {
     if (known) setIndex(1);
   }
 
-  const steps: StepId[] = [
-    "location",
-    "reason",
-    "firstName",
-    "lastName",
-    "phone",
-    "email",
-    "when",
-    "contactTime",
-    "insured",
-    ...(a.insured === "yes" ? (["insuranceCompany"] as const) : []),
-    "review",
-  ];
+  const steps = stepsFor(a);
   const step = steps[Math.min(index, steps.length - 1)];
+  if (editing && step === "review") setEditing(false);
   const loc = locations.find((l) => l.slug === a.location);
   const first = a.firstName.trim();
   const progress = Math.round((index / (steps.length - 1)) * 100);
@@ -156,24 +168,36 @@ export function BookingForm() {
     setError("");
   };
 
+  const after = (answers: Answers) => {
+    const nextSteps = stepsFor(answers);
+    return editing && nextSteps[index + 1] !== "insuranceCompany" ? nextSteps.length - 1 : index + 1;
+  };
+
+  const edit = (id: StepId) => {
+    setEditing(true);
+    go(steps.indexOf(id));
+  };
+
   const next = () => {
     const msg = errorFor(step, a);
     if (msg) return setError(msg);
     if (step === "review") return submit();
-    go(index + 1);
+    go(after(a));
   };
 
   const choose = <K extends ChoiceKey>(key: K, value: Answers[K], advance = true) => {
     set(key, value);
     if (!advance) return;
+    const target = after({ ...a, [key]: value });
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
       setDir(1);
-      setIndex((i) => i + 1);
+      setIndex(target);
     }, 250);
   };
 
   async function submit() {
+    if (status === "sending") return;
     setStatus("sending");
     // The static demo build (GitHub Pages) has no server to receive the request.
     if (process.env.NEXT_PUBLIC_STATIC_DEMO) {
@@ -186,6 +210,7 @@ export function BookingForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...a,
+          insuranceCompany: a.insured === "yes" ? a.insuranceCompany : "",
           date: whenValue,
           smsOptIn: a.smsOptIn ? "on" : "",
         }),
@@ -386,7 +411,7 @@ export function BookingForm() {
                   <input
                     type="date"
                     value={a.date}
-                    min={new Date().toISOString().slice(0, 10)}
+                    min={todayInPhoenix()}
                     onChange={(e) => set("date", e.target.value)}
                     className="h-14 w-full border-b-2 border-ink/20 bg-transparent text-2xl text-ink outline-none focus:border-red"
                   />
@@ -429,11 +454,11 @@ export function BookingForm() {
                     ["Call me", a.contactTime, "contactTime"],
                     ["Insurance", a.insured === "yes" ? a.insuranceCompany || "Yes" : "No", "insured"],
                   ] satisfies [string, string | undefined, StepId][]
-                ).map(([label, value, edit]) => (
+                ).map(([label, value, id]) => (
                   <div key={label} className="flex items-center gap-4 py-3 text-[15px]">
                     <dt className="w-24 shrink-0 text-muted">{label}</dt>
                     <dd className="min-w-0 flex-1 truncate">{value}</dd>
-                    <button type="button" onClick={() => go(steps.indexOf(edit))} className="text-[14px] text-muted underline hover:text-ink">
+                    <button type="button" onClick={() => edit(id)} className="text-[14px] text-muted underline hover:text-ink">
                       Edit
                     </button>
                   </div>

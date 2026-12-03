@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     date: str("date"),
     contactTime: str("contactTime"),
     insured: str("insured"),
-    insuranceCompany: str("insuranceCompany"),
+    insuranceCompany: str("insured") === "yes" ? str("insuranceCompany") : "",
     smsOptIn: body.smsOptIn === "on",
     receivedAt: new Date().toISOString(),
   };
