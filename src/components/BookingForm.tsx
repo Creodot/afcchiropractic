@@ -1,9 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import { gsap } from "gsap";
-import { ArrowLeft, ArrowRight, Check, Loader2, Lock, MapPin, Phone } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronUp, CornerDownLeft, Loader2, Lock, Phone } from "lucide-react";
 import { locations } from "@/lib/locations";
 import { site } from "@/lib/site";
 
@@ -27,40 +27,157 @@ const serviceToReason: Record<string, string> = {
   "weight-management": "Nutrition / weight",
 };
 
+const pickDate = "I have a date in mind";
+const whenOptions = ["As soon as possible", "This week", "Next week", pickDate];
+const callTimes = ["ASAP", "Morning", "Afternoon"];
+const LETTERS = "ABCDEFGHIJ";
+
+type Answers = {
+  location: string;
+  reason: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  when: string;
+  date: string;
+  contactTime: string;
+  insured: "" | "yes" | "no";
+  insuranceCompany: string;
+  smsOptIn: boolean;
+};
+
+type StepId =
+  "location" | "reason" | "firstName" | "lastName" | "phone" | "email" | "when" | "contactTime" | "insured" | "insuranceCompany" | "review";
+
+type ChoiceKey = "location" | "reason" | "when" | "contactTime" | "insured";
+
 type Status = "idle" | "sending" | "done" | "error";
 const noop = () => () => {};
 
+const empty: Answers = {
+  location: "",
+  reason: "",
+  firstName: "",
+  lastName: "",
+  phone: "",
+  email: "",
+  when: "",
+  date: "",
+  contactTime: "",
+  insured: "",
+  insuranceCompany: "",
+  smsOptIn: false,
+};
+
+function errorFor(id: StepId, a: Answers): string {
+  switch (id) {
+    case "location":
+      return a.location ? "" : "Please pick a clinic";
+    case "reason":
+      return a.reason ? "" : "Please pick one";
+    case "firstName":
+    case "lastName":
+      return a[id].trim() ? "" : "Please fill this in";
+    case "phone":
+      return a.phone.replace(/\D/g, "").length >= 10 ? "" : "Please enter a 10-digit phone number";
+    case "email":
+      return /^\S+@\S+\.\S+$/.test(a.email.trim()) ? "" : "Hmm… that email doesn’t look right";
+    case "when":
+      if (!a.when) return "Please pick one";
+      return a.when === pickDate && !a.date ? "Please choose a date" : "";
+    case "contactTime":
+      return a.contactTime ? "" : "Please pick one";
+    case "insured":
+      return a.insured ? "" : "Please pick one";
+    default:
+      return "";
+  }
+}
+
 export function BookingForm() {
   // Read ?location= / ?service= without useSearchParams, so the page stays fully static (no streamed boundary).
-  const search = useSyncExternalStore(noop, () => window.location.search, () => "");
+  const search = useSyncExternalStore(
+    noop,
+    () => window.location.search,
+    () => "",
+  );
   const [appliedSearch, setAppliedSearch] = useState("");
-  const [step, setStep] = useState(0);
-  const [location, setLocation] = useState("");
-  const [reason, setReason] = useState("");
+  const [a, setA] = useState<Answers>(empty);
+  const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [error, setError] = useState("");
+  const [flash, setFlash] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const panel = useRef<HTMLDivElement>(null);
+  const advanceTimer = useRef(0);
+
   if (search !== appliedSearch) {
     setAppliedSearch(search);
     const params = new URLSearchParams(search);
     const loc = params.get("location");
-    if (loc && locations.some((l) => l.slug === loc)) {
-      setLocation(loc);
-      setStep(1);
-    }
-    const r = serviceToReason[params.get("service") ?? ""];
-    if (r) setReason(r);
+    const reason = serviceToReason[params.get("service") ?? ""];
+    const known = loc && locations.some((l) => l.slug === loc);
+    setA((prev) => ({
+      ...prev,
+      location: known ? loc : prev.location,
+      reason: reason ?? prev.reason,
+    }));
+    if (known) setIndex(1);
   }
-  const [insured, setInsured] = useState<"yes" | "no" | "">("");
-  const [status, setStatus] = useState<Status>("idle");
-  const panel = useRef<HTMLDivElement>(null);
-  const loc = locations.find((l) => l.slug === location);
 
-  useLayoutEffect(() => {
-    if (!panel.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo(panel.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" });
-  }, [step, status]);
+  const steps: StepId[] = [
+    "location",
+    "reason",
+    "firstName",
+    "lastName",
+    "phone",
+    "email",
+    "when",
+    "contactTime",
+    "insured",
+    ...(a.insured === "yes" ? (["insuranceCompany"] as const) : []),
+    "review",
+  ];
+  const step = steps[Math.min(index, steps.length - 1)];
+  const loc = locations.find((l) => l.slug === a.location);
+  const first = a.firstName.trim();
+  const progress = Math.round((index / (steps.length - 1)) * 100);
+  const whenValue = a.when === pickDate ? a.date : a.when;
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+  const set = <K extends keyof Answers>(key: K, value: Answers[K]) => {
+    setA((prev) => ({ ...prev, [key]: value }));
+    setError("");
+  };
+
+  const go = (to: number) => {
+    window.clearTimeout(advanceTimer.current);
+    setDir(to > index ? 1 : -1);
+    setIndex(Math.max(0, Math.min(to, steps.length - 1)));
+    setError("");
+    setFlash("");
+  };
+
+  const next = () => {
+    const msg = errorFor(step, a);
+    if (msg) return setError(msg);
+    if (step === "review") return submit();
+    go(index + 1);
+  };
+
+  const choose = <K extends ChoiceKey>(key: K, value: Answers[K], advance = true) => {
+    set(key, value);
+    setFlash(value);
+    if (!advance) return;
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => {
+      setFlash("");
+      setDir(1);
+      setIndex((i) => i + 1);
+    }, 420);
+  };
+
+  async function submit() {
     setStatus("sending");
     // The static demo build (GitHub Pages) has no server to receive the request.
     if (process.env.NEXT_PUBLIC_STATIC_DEMO) {
@@ -71,7 +188,11 @@ export function BookingForm() {
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, location, reason }),
+        body: JSON.stringify({
+          ...a,
+          date: whenValue,
+          smsOptIn: a.smsOptIn ? "on" : "",
+        }),
       });
       setStatus(res.ok ? "done" : "error");
     } catch {
@@ -79,183 +200,440 @@ export function BookingForm() {
     }
   }
 
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    el.querySelector<HTMLInputElement>("input[type=text], input[type=tel], input[type=email]")?.focus({ preventScroll: true });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.fromTo(el, { opacity: 0, y: 36 * dir }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" });
+  }, [index, status, dir]);
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (status === "done" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const typing = e.target instanceof Element && e.target.matches("input, textarea, select");
+    if (e.key === "ArrowUp" && !typing) {
+      e.preventDefault();
+      go(index - 1);
+      return;
+    }
+    if (e.key === "ArrowDown" && !typing) {
+      e.preventDefault();
+      next();
+      return;
+    }
+    if (typing || e.key.length !== 1) return;
+    const choice = panel.current?.querySelectorAll<HTMLButtonElement>("[data-choice]")[LETTERS.indexOf(e.key.toUpperCase())];
+    if (choice) {
+      e.preventDefault();
+      choice.click();
+    }
+  });
+  useEffect(() => {
+    const timer = advanceTimer;
+    const handler = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      window.clearTimeout(timer.current);
+    };
+  }, []);
+
   if (status === "done") {
     return (
-      <div ref={panel} className="stage p-8 lg:p-12" role="status">
+      <div ref={panel} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16" role="status">
         <span className="grid size-14 place-items-center rounded-full bg-red text-white">
           <Check className="size-6" />
         </span>
         <h2 className="display mt-8 text-4xl lg:text-6xl">
-          You’re on <em>the list.</em>
+          You’re on the list{first ? `, ${first}` : ""}. <em>Talk soon.</em>
         </h2>
         <p className="mt-5 max-w-md text-lg text-ink-soft">
-          Our {loc?.name ?? ""} team will call you shortly to confirm your appointment and verify your benefits. Need us
-          sooner?
+          Our {loc?.name} team will call you shortly to confirm your appointment and verify your benefits. Need us sooner?
         </p>
-        <a href={`tel:${loc?.phone.tel ?? site.phones.newPatients.tel}`} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-red px-6 font-medium text-white">
+        <a
+          href={`tel:${loc?.phone.tel ?? site.phones.newPatients.tel}`}
+          className="mt-8 inline-flex h-12 items-center gap-2 self-start rounded-full bg-red px-6 font-medium text-white"
+        >
           <Phone className="size-4" /> Call {loc?.phone.label ?? site.phones.newPatients.label}
         </a>
       </div>
     );
   }
 
-  const steps = ["Clinic", "Reason", "Your details"];
+  const num = index + 1;
+  let submitLabel = "OK";
+  if (step === "review") submitLabel = "Request appointment";
+  else if (step === "insuranceCompany" && !a.insuranceCompany) submitLabel = "Skip";
 
   return (
-    <div>
-      {/* progress */}
-      <ol className="mb-8 grid grid-cols-3 gap-2" aria-label="Booking progress">
-        {steps.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined}>
-            <span className={clsx("block h-1 rounded-full transition-colors duration-500", i <= step ? "bg-red" : "bg-ink/10")} />
-            <span className={clsx("mt-2 block text-xs uppercase tracking-[0.14em]", i === step ? "text-ink" : "text-muted")}>
-              {i + 1}. {s}
-            </span>
-          </li>
-        ))}
-      </ol>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        next();
+      }}
+      className="flex flex-1 flex-col"
+    >
+      <div
+        className="h-[3px] bg-ink/[0.06]"
+        role="progressbar"
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Booking progress"
+      >
+        <div className="h-full bg-red transition-[width] duration-500 ease-out" style={{ width: `${Math.max(progress, 3)}%` }} />
+      </div>
 
-      <div ref={panel}>
-        {step === 0 && (
-          <fieldset>
-            <legend className="text-3xl font-medium tracking-[-0.03em] lg:text-4xl">Which clinic works best?</legend>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              {locations.map((l) => (
-                <button
+      <div
+        ref={panel}
+        className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 pt-12 pb-32 sm:pt-16"
+        aria-live="polite"
+      >
+        <Question num={num}>
+          {step === "location" && "Which clinic works best for you?"}
+          {step === "reason" && "What brings you in?"}
+          {step === "firstName" && "First things first — what’s your first name?"}
+          {step === "lastName" && <>And your last name, {first}?</>}
+          {step === "phone" && <>What’s the best number to reach you, {first}?</>}
+          {step === "email" && "And your email?"}
+          {step === "when" && "When would you like to come in?"}
+          {step === "contactTime" && "When’s the best time for us to call?"}
+          {step === "insured" && "Do you have health insurance?"}
+          {step === "insuranceCompany" && "Which insurance company?"}
+          {step === "review" && <>Almost done{first ? `, ${first}` : ""}. Look right?</>}
+        </Question>
+
+        {step === "reason" && <Hint>Just a general reason — please don’t share medical details here.</Hint>}
+        {step === "phone" && <Hint>We’ll call to confirm your visit and verify your benefits.</Hint>}
+        {step === "insuranceCompany" && <Hint>Optional — we’ll verify your coverage before your first visit.</Hint>}
+
+        <div className="mt-8">
+          {step === "location" && (
+            <Choices wide>
+              {locations.map((l, i) => (
+                <Choice
                   key={l.slug}
-                  type="button"
-                  onClick={() => {
-                    setLocation(l.slug);
-                    setStep(1);
-                  }}
-                  className={clsx(
-                    "group flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors",
-                    location === l.slug ? "border-ink bg-ink text-bone" : "border-ink/12 bg-white/60 hover:border-ink/40",
-                  )}
+                  letter={LETTERS[i]}
+                  selected={a.location === l.slug}
+                  flashing={flash === l.slug}
+                  onClick={() => choose("location", l.slug)}
+                  sub={`${l.street}, ${l.locality}`}
                 >
-                  <span>
-                    <span className="block text-lg font-medium">{l.name}</span>
-                    <span className={clsx("flex items-center gap-1.5 text-sm", location === l.slug ? "text-bone/60" : "text-muted")}>
-                      <MapPin className="size-3.5" /> {l.street}, {l.locality}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-4 shrink-0 opacity-40 transition-transform group-hover:translate-x-1 group-hover:opacity-100" />
-                </button>
+                  {l.name}
+                </Choice>
               ))}
-            </div>
-          </fieldset>
-        )}
+            </Choices>
+          )}
 
-        {step === 1 && (
-          <fieldset>
-            <legend className="text-3xl font-medium tracking-[-0.03em] lg:text-4xl">What brings you in?</legend>
-            <p className="mt-2 text-sm text-muted">Just a general reason — please don’t share medical details here.</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {reasons.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={reason === r}
-                  onClick={() => setReason(r)}
-                  className={clsx(
-                    "h-12 rounded-full border px-5 text-[15px] transition-colors",
-                    reason === r ? "border-red bg-red text-white" : "border-ink/15 bg-white/60 hover:border-ink/40",
-                  )}
-                >
+          {step === "reason" && (
+            <Choices>
+              {reasons.map((r, i) => (
+                <Choice key={r} letter={LETTERS[i]} selected={a.reason === r} flashing={flash === r} onClick={() => choose("reason", r)}>
                   {r}
-                </button>
+                </Choice>
               ))}
-            </div>
-            <div className="mt-10 flex items-center justify-between gap-3">
-              <button type="button" onClick={() => setStep(0)} className="inline-flex h-12 items-center gap-2 px-2 text-sm text-muted hover:text-ink">
-                <ArrowLeft className="size-4" /> {loc?.name ?? "Back"}
-              </button>
-              <button
-                type="button"
-                disabled={!reason}
-                onClick={() => setStep(2)}
-                className="inline-flex h-14 items-center gap-3 rounded-full bg-ink px-7 font-medium text-bone transition-opacity disabled:opacity-30"
-              >
-                Continue <ArrowRight className="size-4" />
-              </button>
-            </div>
-          </fieldset>
-        )}
+            </Choices>
+          )}
 
-        {step === 2 && (
-          <form onSubmit={submit} className="space-y-5">
-            <h2 className="text-3xl font-medium tracking-[-0.03em] lg:text-4xl">How can we reach you?</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="First name" name="firstName" autoComplete="given-name" required />
-              <Field label="Last name" name="lastName" autoComplete="family-name" required />
-              <Field label="Mobile phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required />
-              <Field label="Email" name="email" type="email" autoComplete="email" required />
-              <Field label="Preferred visit date" name="date" type="date" required />
-              <label className="block">
-                <span className="mb-1.5 block text-sm text-ink-soft">Best time to call</span>
-                <select name="contactTime" required defaultValue="ASAP" className="h-14 w-full rounded-2xl border border-ink/15 bg-white/70 px-4 text-base outline-none focus:border-ink">
-                  <option>ASAP</option>
-                  <option>Morning</option>
-                  <option>Afternoon</option>
-                </select>
-              </label>
-            </div>
-            <fieldset>
-              <legend className="mb-2 text-sm text-ink-soft">Do you have insurance?</legend>
-              <div className="flex gap-2">
-                {(["yes", "no"] as const).map((v) => (
-                  <label key={v} className={clsx("flex h-12 flex-1 cursor-pointer items-center justify-center rounded-full border text-[15px] capitalize transition-colors", insured === v ? "border-ink bg-ink text-bone" : "border-ink/15 bg-white/60")}>
-                    <input type="radio" name="insured" value={v} required className="sr-only" onChange={() => setInsured(v)} />
-                    {v}
-                  </label>
+          {step === "firstName" && (
+            <TextAnswer
+              label="First name"
+              value={a.firstName}
+              onChange={(v) => set("firstName", v)}
+              autoComplete="given-name"
+              placeholder="Type your answer here…"
+            />
+          )}
+          {step === "lastName" && (
+            <TextAnswer
+              label="Last name"
+              value={a.lastName}
+              onChange={(v) => set("lastName", v)}
+              autoComplete="family-name"
+              placeholder="Type your answer here…"
+            />
+          )}
+          {step === "phone" && (
+            <TextAnswer
+              label="Mobile phone"
+              type="tel"
+              inputMode="tel"
+              value={a.phone}
+              onChange={(v) => set("phone", v)}
+              autoComplete="tel"
+              placeholder="(480) 555-0123"
+            />
+          )}
+          {step === "email" && (
+            <TextAnswer
+              label="Email"
+              type="email"
+              inputMode="email"
+              value={a.email}
+              onChange={(v) => set("email", v)}
+              autoComplete="email"
+              placeholder="name@example.com"
+            />
+          )}
+          {step === "insuranceCompany" && (
+            <TextAnswer
+              label="Insurance company"
+              value={a.insuranceCompany}
+              onChange={(v) => set("insuranceCompany", v)}
+              placeholder="e.g. Aetna, BCBS, Medicare"
+            />
+          )}
+
+          {step === "when" && (
+            <>
+              <Choices>
+                {whenOptions.map((w, i) => (
+                  <Choice
+                    key={w}
+                    letter={LETTERS[i]}
+                    selected={a.when === w}
+                    flashing={flash === w}
+                    onClick={() => choose("when", w, w !== pickDate)}
+                  >
+                    {w}
+                  </Choice>
                 ))}
-              </div>
-            </fieldset>
-            {insured === "yes" && <Field label="Insurance company" name="insuranceCompany" placeholder="e.g. Aetna, BCBS, Medicare" />}
-            <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-muted">
-              <input type="checkbox" name="smsOptIn" className="mt-1 size-4 accent-red" />
-              I agree to receive text messages from AFC Chiropractic about scheduling at the number above. Reply STOP to
-              opt out, HELP for help. Message and data rates may apply. Frequency varies.
-            </label>
-            <p className="flex items-start gap-2 rounded-2xl bg-bone-2 p-4 text-[13px] text-ink-soft">
-              <Lock className="mt-0.5 size-3.5 shrink-0" /> For scheduling only — please don’t include symptoms or insurance ID
-              numbers. Our team will call to confirm and discuss your care privately. For emergencies, call 911.
-            </p>
-            {status === "error" && (
-              <p role="alert" className="text-sm text-red">
-                Something went wrong sending your request. Please call {loc?.phone.label ?? site.phones.newPatients.label}.
+              </Choices>
+              {a.when === pickDate && (
+                <label className="mt-5 block max-w-sm sm:pl-9">
+                  <span className="sr-only">Preferred visit date</span>
+                  <input
+                    type="date"
+                    value={a.date}
+                    min={new Date().toISOString().slice(0, 10)}
+                    onChange={(e) => set("date", e.target.value)}
+                    className="h-14 w-full border-b-2 border-ink/20 bg-transparent text-2xl text-ink outline-none focus:border-red"
+                  />
+                </label>
+              )}
+            </>
+          )}
+
+          {step === "contactTime" && (
+            <Choices>
+              {callTimes.map((t, i) => (
+                <Choice
+                  key={t}
+                  letter={LETTERS[i]}
+                  selected={a.contactTime === t}
+                  flashing={flash === t}
+                  onClick={() => choose("contactTime", t)}
+                >
+                  {t}
+                </Choice>
+              ))}
+            </Choices>
+          )}
+
+          {step === "insured" && (
+            <Choices>
+              {(["yes", "no"] as const).map((v, i) => (
+                <Choice key={v} letter={LETTERS[i]} selected={a.insured === v} flashing={flash === v} onClick={() => choose("insured", v)}>
+                  {v === "yes" ? "Yes" : "No"}
+                </Choice>
+              ))}
+            </Choices>
+          )}
+
+          {step === "review" && (
+            <div className="space-y-5 sm:pl-9">
+              <dl className="divide-y divide-line rounded-2xl border border-line bg-white">
+                {(
+                  [
+                    ["Clinic", loc?.name, "location"],
+                    ["Reason", a.reason, "reason"],
+                    ["Name", `${a.firstName} ${a.lastName}`, "firstName"],
+                    ["Phone", a.phone, "phone"],
+                    ["Email", a.email, "email"],
+                    ["When", whenValue, "when"],
+                    ["Call me", a.contactTime, "contactTime"],
+                    ["Insurance", a.insured === "yes" ? a.insuranceCompany || "Yes" : "No", "insured"],
+                  ] satisfies [string, string | undefined, StepId][]
+                ).map(([label, value, edit]) => (
+                  <div key={label} className="flex items-center gap-4 px-4 py-2.5 text-[15px]">
+                    <dt className="w-24 shrink-0 text-muted">{label}</dt>
+                    <dd className="min-w-0 flex-1 truncate">{value}</dd>
+                    <button type="button" onClick={() => go(steps.indexOf(edit))} className="text-[13px] text-muted hover:text-red">
+                      Edit
+                    </button>
+                  </div>
+                ))}
+              </dl>
+              <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-muted">
+                <input
+                  type="checkbox"
+                  checked={a.smsOptIn}
+                  onChange={(e) => set("smsOptIn", e.target.checked)}
+                  className="mt-1 size-4 accent-red"
+                />
+                I agree to receive text messages from AFC Chiropractic about scheduling at the number above. Reply STOP to opt out, HELP for
+                help. Message and data rates may apply. Frequency varies.
+              </label>
+              <p className="flex items-start gap-2 rounded-2xl bg-bone-2 p-4 text-[13px] text-ink-soft">
+                <Lock className="mt-0.5 size-3.5 shrink-0" /> For scheduling only — please don’t include symptoms or insurance ID numbers.
+                Our team will call to confirm and discuss your care privately. For emergencies, call 911.
               </p>
-            )}
-            <div className="flex flex-col-reverse items-stretch gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-              <button type="button" onClick={() => setStep(1)} className="inline-flex h-12 items-center justify-center gap-2 px-2 text-sm text-muted hover:text-ink">
-                <ArrowLeft className="size-4" /> Back
-              </button>
+              {status === "error" && (
+                <p role="alert" className="text-sm text-red">
+                  Something went wrong sending your request. Please call {loc?.phone.label ?? site.phones.newPatients.label}.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4 sm:pl-9">
+          {error ? (
+            <p role="alert" className="inline-flex items-center gap-2 rounded-lg bg-red/10 px-3 py-2 text-[14px] text-red">
+              <AlertTriangle className="size-4" /> {error}
+            </p>
+          ) : (
+            <>
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="inline-flex h-14 items-center justify-center gap-3 rounded-full bg-red px-8 text-base font-medium text-white transition-colors hover:bg-red-deep disabled:opacity-60"
+                className={clsx(
+                  "inline-flex h-12 items-center gap-2 rounded-xl px-5 text-[16px] font-medium text-white transition-colors disabled:opacity-60",
+                  step === "review" ? "bg-red hover:bg-red-deep" : "bg-ink hover:bg-ink-2",
+                )}
               >
-                {status === "sending" ? <Loader2 className="size-4 animate-spin" /> : null}
-                Request appointment
+                {status === "sending" && <Loader2 className="size-4 animate-spin" />}
+                {submitLabel}
+                {step === "review" ? <ArrowRight className="size-4" /> : <Check className="size-4" />}
               </button>
-            </div>
-          </form>
-        )}
+              <span className="hidden items-center gap-1 text-[13px] text-muted sm:inline-flex">
+                press <strong className="font-medium text-ink-soft">Enter</strong> <CornerDownLeft className="size-3.5" />
+              </span>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 bg-white/85 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
+        <span className="text-[13px] text-muted">
+          Prefer to talk?{" "}
+          <a href={`tel:${site.phones.newPatients.tel}`} className="font-medium text-ink hover:text-red">
+            {site.phones.newPatients.label}
+          </a>
+        </span>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] text-muted">
+            {num}/{steps.length}
+          </span>
+          <div className="flex overflow-hidden rounded-xl bg-red text-white">
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              disabled={index === 0}
+              aria-label="Previous question"
+              className="grid size-10 place-items-center hover:bg-red-deep disabled:opacity-40"
+            >
+              <ChevronUp className="size-5" />
+            </button>
+            <span className="w-px bg-white/25" />
+            <button
+              type="button"
+              onClick={() => next()}
+              disabled={step === "review"}
+              aria-label="Next question"
+              className="grid size-10 place-items-center hover:bg-red-deep disabled:opacity-40"
+            >
+              <ChevronDown className="size-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
   );
 }
 
-function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Question({ num, children }: { num: number; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm text-ink-soft">
-        {label}
-        {props.required && <span className="text-red"> *</span>}
+    <h2 className="flex gap-3 text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-balance sm:text-[2.25rem] lg:text-[2.5rem]">
+      <span className="mt-[0.35em] inline-flex shrink-0 items-center gap-1 text-[0.5em] text-red">
+        {num} <ArrowRight className="size-[0.9em]" />
       </span>
+      <span>{children}</span>
+    </h2>
+  );
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return <p className="mt-2 sm:pl-9 text-[15px] text-muted sm:text-base">{children}</p>;
+}
+
+function Choices({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  return <div className={clsx("grid gap-2 sm:pl-9", wide ? "sm:grid-cols-2" : "max-w-md")}>{children}</div>;
+}
+
+function Choice({
+  letter,
+  selected,
+  flashing,
+  onClick,
+  sub,
+  children,
+}: {
+  letter: string;
+  selected: boolean;
+  flashing: boolean;
+  onClick: () => void;
+  sub?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      data-choice
+      aria-pressed={selected}
+      onClick={onClick}
+      className={clsx(
+        "group flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors",
+        selected ? "border-red bg-red/[0.07]" : "border-ink/15 bg-white hover:border-ink/35 hover:bg-bone-2",
+        flashing && "animate-[choice-flash_0.42s_ease-in-out]",
+      )}
+    >
+      <span
+        className={clsx(
+          "grid size-6 shrink-0 place-items-center rounded-md border font-mono text-[11px] transition-colors",
+          selected ? "border-red bg-red text-white" : "border-ink/20 bg-white text-ink-soft",
+        )}
+      >
+        {letter}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] leading-snug">{children}</span>
+        {sub && <span className="block truncate text-[13px] text-muted">{sub}</span>}
+      </span>
+      {selected && <Check className="size-4 shrink-0 text-red" />}
+    </button>
+  );
+}
+
+function TextAnswer({
+  label,
+  value,
+  onChange,
+  ...props
+}: { label: string; value: string; onChange: (v: string) => void } & Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "value" | "onChange"
+>) {
+  return (
+    <label className="block sm:pl-9">
+      <span className="sr-only">{label}</span>
       <input
+        type="text"
         {...props}
-        className="h-14 w-full rounded-2xl border border-ink/15 bg-white/70 px-4 text-base outline-none transition-colors placeholder:text-muted/60 focus:border-ink"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border-b-2 border-ink/20 bg-transparent pb-2 text-[1.6rem] text-ink outline-none transition-colors placeholder:text-ink/25 focus:border-red sm:text-[2rem]"
       />
     </label>
   );

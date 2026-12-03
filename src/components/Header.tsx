@@ -73,60 +73,72 @@ export function Header() {
             <Logo />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {nav.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(item.href + "/");
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={clsx(
-                    "relative px-3 py-2 text-[14px] transition-colors",
-                    active ? "text-ink" : "text-muted hover:text-ink",
-                  )}
-                >
-                  {item.label}
-                  {active && <span className="absolute inset-x-3 -bottom-px h-px bg-red" />}
-                </Link>
-              );
-            })}
-          </nav>
+          {pathname === "/book" ? (
+            <Link
+              href="/"
+              aria-label="Close booking"
+              className="relative z-10 grid size-10 place-items-center justify-self-end rounded-full border border-ink/10 bg-white text-ink transition-colors hover:text-red lg:col-start-3"
+            >
+              <X className="size-[18px]" />
+            </Link>
+          ) : (
+            <>
+              <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+                {nav.map((item) => {
+                  const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={clsx(
+                        "relative px-3 py-2 text-[14px] transition-colors",
+                        active ? "text-ink" : "text-muted hover:text-ink",
+                      )}
+                    >
+                      {item.label}
+                      {active && <span className="absolute inset-x-3 -bottom-px h-px bg-red" />}
+                    </Link>
+                  );
+                })}
+              </nav>
 
-          <div className="relative z-10 flex items-center justify-self-end gap-2 lg:gap-5">
-            <a
-              href={`tel:${site.phones.newPatients.tel}`}
-              className="hidden text-[14px] text-muted transition-colors hover:text-ink lg:inline"
-            >
-              {site.phones.newPatients.label}
-            </a>
-            <Button href="/book" className="hidden lg:inline-flex">
-              Book an appointment
-            </Button>
-            <a
-              href={`tel:${site.phones.newPatients.tel}`}
-              aria-label={`Call ${site.phones.newPatients.label}`}
-              className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white text-ink lg:hidden"
-            >
-              <Phone className="size-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
-              className="grid size-10 place-items-center rounded-full bg-ink text-white lg:hidden"
-            >
-              {open ? (
-                <X className="size-[18px]" />
-              ) : (
-                <span className="flex w-4 flex-col gap-[5px]">
-                  <span className="h-[1.5px] w-full bg-current" />
-                  <span className="h-[1.5px] w-full bg-current" />
-                </span>
-              )}
-            </button>
-          </div>
+              <div className="relative z-10 flex items-center justify-self-end gap-2 lg:gap-5">
+                <a
+                  href={`tel:${site.phones.newPatients.tel}`}
+                  className="hidden text-[14px] text-muted transition-colors hover:text-ink lg:inline"
+                >
+                  {site.phones.newPatients.label}
+                </a>
+                <Button href="/book" className="hidden lg:inline-flex">
+                  Book an appointment
+                </Button>
+                <a
+                  href={`tel:${site.phones.newPatients.tel}`}
+                  aria-label={`Call ${site.phones.newPatients.label}`}
+                  className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white text-ink lg:hidden"
+                >
+                  <Phone className="size-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => !o)}
+                  aria-expanded={open}
+                  aria-controls="mobile-menu"
+                  aria-label={open ? "Close menu" : "Open menu"}
+                  className="grid size-10 place-items-center rounded-full bg-ink text-white lg:hidden"
+                >
+                  {open ? (
+                    <X className="size-[18px]" />
+                  ) : (
+                    <span className="flex w-4 flex-col gap-[5px]">
+                      <span className="h-[1.5px] w-full bg-current" />
+                      <span className="h-[1.5px] w-full bg-current" />
+                    </span>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 

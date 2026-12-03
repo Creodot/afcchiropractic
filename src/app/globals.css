@@ -203,3 +203,19 @@
   padding-block: 0.06em 0.1em;
   margin-block: -0.06em -0.1em;
 }
+
+@keyframes choice-flash {
+  0%,
+  50%,
+  100% {
+    opacity: 1;
+  }
+  25%,
+  75% {
+    opacity: 0.35;
+  }
+}
+
+body:has([data-focus-page]) footer {
+  display: none;
+}
