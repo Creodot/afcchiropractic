@@ -192,6 +192,31 @@
   }
 }
 
+@keyframes wall-up {
+  to {
+    transform: translateY(calc(-50% - 7px));
+  }
+}
+.wall-track {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.wall-up {
+  animation-name: wall-up;
+}
+.wall-down {
+  animation-name: wall-up;
+  animation-direction: reverse;
+}
+.hero-wall:hover .wall-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-track {
+    animation: none;
+  }
+}
+
 @keyframes marquee {
   to {
     transform: translateX(-50%);

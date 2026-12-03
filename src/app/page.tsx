@@ -7,6 +7,7 @@ import { FaqList, faqSchema } from "@/components/blocks";
 import { PainExplorer } from "@/components/PainExplorer";
 import { ClinicMap } from "@/components/ClinicMap";
 import { Carousel } from "@/components/Carousel";
+import { HeroWall } from "@/components/HeroWall";
 import { Contours } from "@/components/Contours";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
@@ -16,10 +17,10 @@ import { locations } from "@/lib/locations";
 import { withBasePath } from "@/lib/base-path";
 
 const insurers = [
-  { name: "Aetna", logo: "aetna", h: "h-7" },
-  { name: "Blue Cross Blue Shield", logo: "bcbs", h: "h-9" },
-  { name: "Cigna", logo: "cigna", h: "h-10" },
-  { name: "UnitedHealthcare", logo: "unitedhealthcare", h: "h-9" },
+  { name: "Aetna", logo: "aetna", h: "h-7", hero: "h-[17px] w-[68px]" },
+  { name: "Blue Cross Blue Shield", logo: "bcbs", h: "h-9", hero: "h-[21px] w-[100px]" },
+  { name: "Cigna", logo: "cigna", h: "h-10", hero: "h-[26px] w-[50px]" },
+  { name: "UnitedHealthcare", logo: "unitedhealthcare", h: "h-9", hero: "h-[21px] w-[67px]" },
   { name: "Medicare", logo: "medicare", h: "h-6" },
   { name: "AHCCCS" },
   { name: "Oscar", logo: "oscar", h: "h-7" },
@@ -128,32 +129,53 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:pt-[calc(var(--header-h)+3.5rem)] lg:pb-24">
-      <h1
-        data-hero
-        aria-label="All-in-one care to end your chronic pain."
-        className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[3.25rem]"
-      >
-        <span aria-hidden>
-          <span className="block">
-            <W>All-in-one</W> <W>care</W>
+    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:grid-cols-12 lg:gap-x-10 lg:pt-[var(--header-h)] lg:pb-0">
+      <div className="lg:col-span-5 lg:flex lg:flex-col lg:justify-center lg:pb-14">
+        <h1
+          data-hero
+          aria-label="All-in-one care to end your chronic pain."
+          className="display text-[2.6rem] leading-[1.05] sm:text-5xl lg:text-[4.25rem] lg:leading-[0.98] lg:tracking-[-0.045em]"
+        >
+          <span aria-hidden>
+            <span className="block">
+              <W>All-in-one</W> <W>care</W>
+            </span>
+            <span className="block text-faint">
+              <W>to</W> <W>end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
+            </span>
           </span>
-          <span className="block text-faint">
-            <W>to</W> <W>end</W> <W>your</W> <W>chronic</W> <W>pain.</W>
-          </span>
-        </span>
-      </h1>
-      <div data-reveal data-delay="0.45" className="mt-10 lg:mt-12">
-        <Button href="/book" size="lg">
-          Book an appointment
-        </Button>
+        </h1>
+        <p data-reveal data-delay="0.35" className="mt-7 hidden max-w-md text-lg leading-relaxed text-ink-soft lg:block">
+          Chiropractors and medical providers under one roof. The same practitioner every visit, and one plan built around you.
+        </p>
+        <div data-reveal data-delay="0.45" className="mt-10 flex items-center gap-2.5 lg:mt-9">
+          <Button href="/book" size="lg">
+            Book an appointment
+          </Button>
+          <Button href={`tel:${site.phones.newPatients.tel}`} size="lg" variant="outline" icon={false} className="hidden lg:inline-flex">
+            <Phone className="mr-2 size-4" /> {site.phones.newPatients.label}
+          </Button>
+        </div>
+        <div data-reveal data-delay="0.55" className="mt-12 hidden flex-col gap-3.5 lg:flex">
+          <p className="text-[13px] text-muted">Most insurance accepted</p>
+          <div className="flex items-center gap-6">
+            {heroInsurers.map((i) => (
+              <span key={i.name} className={clsx("relative shrink-0 opacity-50 grayscale", i.hero)}>
+                <Image src={withBasePath(`/insurers/${i.logo}.svg`)} alt={i.name} fill unoptimized className="object-contain" />
+              </span>
+            ))}
+            <Link href="/insurance" className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted hover:border-ink hover:text-ink">
+              +{insurers.length - heroInsurers.length} more
+            </Link>
+          </div>
+        </div>
       </div>
-      <div className="mt-14 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-center">
-        <div data-reveal data-delay="0.55" className="min-w-0 lg:col-span-8">
+      <div className="mt-14 grid gap-12 lg:hidden">
+        <div data-reveal data-delay="0.55" className="min-w-0">
           <TeamCarousel />
         </div>
-        <div data-reveal className="lg:col-span-4">
-          <p className="text-[1.6rem] leading-[1.25] tracking-[-0.02em] lg:text-[1.75rem]">
+        <div data-reveal>
+          <p className="text-[1.6rem] leading-[1.25] tracking-[-0.02em]">
             Chiropractors and medical providers under one roof.{" "}
             <span className="text-faint">
               The same practitioner every visit, at {locations.length} clinics across the Valley since {site.foundingYear}.
@@ -174,9 +196,12 @@ function Hero() {
           </Link>
         </div>
       </div>
+      <HeroWall className="hidden lg:col-span-7 lg:grid" />
     </section>
   );
 }
+
+const heroInsurers = insurers.filter((i) => i.hero);
 
 function Accepted() {
   return (
