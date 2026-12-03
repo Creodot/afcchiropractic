@@ -129,8 +129,8 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:grid-cols-12 lg:gap-x-10 lg:pt-[var(--header-h)] lg:pb-0">
-      <div className="lg:col-span-5 lg:flex lg:flex-col lg:justify-center lg:pb-14">
+    <section className="container-x pt-[calc(var(--header-h)+3rem)] pb-16 lg:grid lg:h-[100svh] lg:max-h-[1000px] lg:min-h-[720px] lg:max-w-none lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-x-14 lg:pt-[var(--header-h)] lg:pr-0 lg:pb-0 lg:pl-[max(2rem,calc((100vw-1440px)/2+2rem))] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:gap-x-20 xl:pl-[max(3rem,calc((100vw-1440px)/2+3rem))]">
+      <div className="lg:flex lg:flex-col lg:justify-center lg:pb-14">
         <h1
           data-hero
           aria-label="All-in-one care to end your chronic pain."
@@ -196,7 +196,7 @@ function Hero() {
           </Link>
         </div>
       </div>
-      <HeroWall className="hidden lg:col-span-7 lg:grid" />
+      <HeroWall className="hidden lg:grid" />
     </section>
   );
 }
@@ -205,7 +205,7 @@ const heroInsurers = insurers.filter((i) => i.hero);
 
 function Accepted() {
   return (
-    <section className="container-x py-14 text-center lg:py-20">
+    <section className="container-x py-14 text-center lg:hidden">
       <p data-reveal className="text-[13px] text-muted">
         Accepted at every AFC clinic
       </p>
