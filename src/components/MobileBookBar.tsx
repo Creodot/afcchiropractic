@@ -19,7 +19,7 @@ export function MobileBookBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (pathname === "/book") return null;
+  if (pathname.replace(/\/$/, "") === "/book") return null;
 
   return (
     <div

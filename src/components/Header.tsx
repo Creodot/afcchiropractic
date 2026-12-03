@@ -73,7 +73,7 @@ export function Header() {
             <Logo />
           </Link>
 
-          {pathname === "/book" ? (
+          {pathname.replace(/\/$/, "") === "/book" ? (
             <Link
               href="/"
               aria-label="Close booking"
