@@ -7,6 +7,8 @@ type Props = {
   /** Condition slug to focus, or null for the full-body overview. */
   active: string | null;
   onPick?: (slug: string) => void;
+  /** How the idle view frames the body: `zoom` > 1 moves in, `y` is the focus height as a share of the body (0 feet, 1 head). */
+  overview?: { zoom: number; y: number };
   className?: string;
 };
 
@@ -14,11 +16,12 @@ type Props = {
  * Real-time 3D skeleton (Three.js, loaded on demand). Focusing a condition rotates the body,
  * flies the camera to the region and lights the affected bones red. Drag to rotate, tap a bone to pick.
  */
-export function SkeletonCanvas({ active, onPick, className }: Props) {
+export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 }, className }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
   const pickRef = useRef(onPick);
+  const overviewRef = useRef(overview);
   const ready = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -213,9 +216,9 @@ export function SkeletonCanvas({ active, onPick, className }: Props) {
         body.rotation.y = rot;
 
         // Camera
-        const anchor = view ? tmp.set(...view.anchor).applyAxisAngle(Y, rot) : tmp.set(0, BODY_HEIGHT / 2 + 0.02, 0);
+        const anchor = view ? tmp.set(...view.anchor).applyAxisAngle(Y, rot) : tmp.set(0, BODY_HEIGHT * overviewRef.current.y + 0.02, 0);
         look.lerp(anchor, ease);
-        const want = view ? view.dist * Math.max(1, Math.pow(1.1 / camera.aspect, 0.75)) : fitDist();
+        const want = view ? view.dist * Math.max(1, Math.pow(1.1 / camera.aspect, 0.75)) : fitDist() / overviewRef.current.zoom;
         dist += (want - dist) * ease;
         const bob = reduce ? 0 : Math.sin(t * 0.6) * 0.008;
         camera.position.set(look.x, look.y + dist * 0.1 + bob, look.z + dist);

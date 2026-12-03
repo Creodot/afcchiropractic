@@ -3,14 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Mail, MapPin, Navigation, ParkingSquare, Phone, Printer } from "lucide-react";
-import { Breadcrumbs, CtaBand, FaqList, faqSchema } from "@/components/blocks";
+import { Breadcrumbs, FaqList, faqSchema } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { OpenStatus } from "@/components/client-bits";
 import { fullAddress, getLocation, locations, mapsUrl, weeklyHours } from "@/lib/locations";
 import { getService } from "@/lib/services";
 import { teamAt } from "@/lib/team";
 import { clinicSchema } from "@/lib/schema";
-import { site } from "@/lib/site";
 
 // Every slug is prerendered at build time; the whole page is URL-specific, so there's no shared shell to stream.
 export const instant = false;
@@ -245,14 +244,6 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
       </section>
 
       <JsonLd data={[clinicSchema(l), faqSchema(faqs)]} />
-      <CtaBand
-        title={
-          <>
-            See you in <em>{l.area}.</em>
-          </>
-        }
-        body={`Request a visit at AFC ${l.name}, or call ${l.phone.label}. New patient referral fax: ${site.referralFax}.`}
-      />
     </>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import clsx from "clsx";
 import { ArrowUpRight, Info } from "lucide-react";
-import { PageHero, CtaBand, FaqList, faqSchema, CheckList } from "@/components/blocks";
+import { PageHero, FaqList, faqSchema, CheckList } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { getService, services } from "@/lib/services";
 import { locations } from "@/lib/locations";
@@ -175,7 +175,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           publisher: { "@id": `${site.url}/#org` },
         }}
       />
-      <CtaBand />
     </>
   );
 }

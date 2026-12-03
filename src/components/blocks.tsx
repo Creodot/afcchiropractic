@@ -3,8 +3,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button, JsonLd } from "./ui";
-import { Contours } from "./Contours";
+import { JsonLd } from "./ui";
 import { site } from "@/lib/site";
 import type { Faq } from "@/lib/services";
 
@@ -108,42 +107,6 @@ export function PageHero({
             </div>
           </div>
         )}
-      </div>
-    </section>
-  );
-}
-
-export function CtaBand({
-  title = (
-    <>
-      Your first visit, <em>made simple.</em>
-    </>
-  ),
-  body = "Exam, consultation, X-rays if needed, and a clear plan — with your insurance verified before you commit.",
-}: {
-  title?: ReactNode;
-  body?: string;
-}) {
-  return (
-    <section className="container-x py-16 lg:py-24">
-      <div data-reveal className="stage px-6 py-12 sm:px-10 lg:px-16 lg:py-20">
-        <Contours className="absolute inset-0 -z-10 size-full text-ink/[0.07]" lines={22} />
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <h2 data-split className="display text-balance text-[2rem] sm:text-[2.75rem] lg:text-[3.5rem]">
-              {title}
-            </h2>
-            <p className="mt-5 max-w-xl text-[17px] text-ink-soft">{body}</p>
-          </div>
-          <div className="flex flex-col gap-3 lg:col-span-4 lg:items-end">
-            <Button href="/book" size="lg">
-              Book an appointment
-            </Button>
-            <a href={`tel:${site.phones.newPatients.tel}`} className="text-center text-[14px] text-muted hover:text-ink lg:text-right">
-              or call {site.phones.newPatients.label}
-            </a>
-          </div>
-        </div>
       </div>
     </section>
   );

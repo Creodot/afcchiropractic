@@ -226,22 +226,20 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
         </div>
       </div>
       {wide && (
-        <div className="relative min-h-[560px] lg:-mt-8 lg:-mb-10">
+        <div className="relative min-h-[560px] lg:-mt-8 lg:-mr-8 lg:-mb-10 xl:-mr-[max(3rem,calc((100vw-1440px)/2+3rem))]">
           <div
             aria-hidden
             className="absolute inset-0 -z-10 [background-image:radial-gradient(circle,rgba(12,12,13,0.12)_1px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,#000_25%,transparent_70%)]"
           />
           <SkeletonCanvas
             active={area}
+            overview={{ zoom: 1.7, y: 0.7 }}
             onPick={(slug) => {
               const c = areaConcern[slug];
               if (c) pickConcern(c);
             }}
-            className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_80%,transparent)]"
+            className="absolute inset-0 [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_80%,transparent),linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]"
           />
-          <p className="pointer-events-none absolute inset-x-0 bottom-14 text-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
-            {area ? "Drag to rotate" : "Pick what hurts, or tap a bone"}
-          </p>
         </div>
       )}
     </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { PageHero, CtaBand } from "@/components/blocks";
+import { PageHero } from "@/components/blocks";
 import { Button } from "@/components/ui";
 import { services } from "@/lib/services";
 
@@ -58,7 +58,6 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
-      <CtaBand />
     </>
   );
 }

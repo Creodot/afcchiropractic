@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { PageHero, CtaBand, FaqList, faqSchema, CheckList } from "@/components/blocks";
+import { PageHero, FaqList, faqSchema, CheckList } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { conditions, getCondition } from "@/lib/conditions";
 import { getService } from "@/lib/services";
@@ -123,7 +123,6 @@ export default async function ConditionPage({ params }: PageProps<"/conditions/[
           publisher: { "@id": `${site.url}/#org` },
         }}
       />
-      <CtaBand />
     </>
   );
 }

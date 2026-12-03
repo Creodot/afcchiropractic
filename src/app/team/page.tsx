@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PageHero, CtaBand } from "@/components/blocks";
+import { PageHero } from "@/components/blocks";
 import { Button, SectionHeading } from "@/components/ui";
 import { locations } from "@/lib/locations";
 import { supervisingPhysicians, teamAt } from "@/lib/team";
@@ -85,7 +85,6 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
-      <CtaBand />
     </>
   );
 }

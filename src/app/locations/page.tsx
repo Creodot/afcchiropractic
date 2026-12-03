@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { Breadcrumbs, CtaBand } from "@/components/blocks";
+import { Breadcrumbs } from "@/components/blocks";
 import { ClinicMap } from "@/components/ClinicMap";
 import { LocationsExplorer } from "@/components/LocationsExplorer";
 
@@ -31,7 +31,6 @@ export default function LocationsPage() {
       <section id="all-clinics" className="container-x scroll-mt-28 pb-16">
         <LocationsExplorer />
       </section>
-      <CtaBand />
     </>
   );
 }

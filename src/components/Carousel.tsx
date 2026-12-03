@@ -36,7 +36,6 @@ export function Carousel({ header, children, label }: { header: ReactNode; child
         role="region"
         aria-label={label}
         className="no-scrollbar mt-10 flex snap-x snap-mandatory overflow-x-auto scroll-px-5 px-5 md:scroll-px-8 md:px-8 xl:scroll-px-[max(3rem,calc((100vw-1440px)/2+3rem))] xl:px-[max(3rem,calc((100vw-1440px)/2+3rem))] lg:mt-14"
-        data-lenis-prevent-wheel
       >
         {children}
       </div>

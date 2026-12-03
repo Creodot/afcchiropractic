@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { PageHero, CtaBand } from "@/components/blocks";
+import { PageHero } from "@/components/blocks";
 import { conditions } from "@/lib/conditions";
 
 export const metadata: Metadata = {
@@ -58,7 +58,6 @@ export default function ConditionsPage() {
           issues and more. Not sure if we can help? Call your nearest clinic and ask.
         </p>
       </section>
-      <CtaBand />
     </>
   );
 }

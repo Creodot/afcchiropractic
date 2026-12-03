@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero, CtaBand, FaqList, faqSchema } from "@/components/blocks";
+import { PageHero, FaqList, faqSchema } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { site } from "@/lib/site";
 
@@ -143,7 +143,6 @@ export default function InsurancePage() {
         </div>
         <JsonLd data={faqSchema(faqs)} />
       </section>
-      <CtaBand />
     </>
   );
 }

@@ -74,7 +74,7 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 
 function Hero() {
   return (
-    <section className="relative flex flex-col bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+2rem)] lg:pb-12">
+    <section className="relative flex flex-col overflow-x-clip bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+2rem)] lg:pb-12">
       <HeroSearch
         heading={
           <>
