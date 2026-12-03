@@ -9,7 +9,7 @@ import type { Faq } from "@/lib/services";
 
 export function FaqList({ faqs, className }: { faqs: Faq[]; className?: string }) {
   return (
-    <div className={clsx("divide-y divide-ink/10 border-y border-ink/10", className)} data-reveal-stagger>
+    <div className={clsx("divide-y divide-ink/10", className)} data-reveal-stagger>
       {faqs.map((f) => (
         <details key={f.q} className="group py-1 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg font-medium leading-snug tracking-[-0.01em] lg:text-xl">

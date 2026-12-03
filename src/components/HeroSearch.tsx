@@ -233,7 +233,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
           />
           <SkeletonCanvas
             active={area}
-            overview={{ zoom: 1.7, y: 0.7 }}
+            overview={{ zoom: 1.7, y: 0.7, rot: 0.6 }}
             onPick={(slug) => {
               const c = areaConcern[slug];
               if (c) pickConcern(c);

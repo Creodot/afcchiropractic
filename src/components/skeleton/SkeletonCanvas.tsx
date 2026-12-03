@@ -7,8 +7,8 @@ type Props = {
   /** Condition slug to focus, or null for the full-body overview. */
   active: string | null;
   onPick?: (slug: string) => void;
-  /** How the idle view frames the body: `zoom` > 1 moves in, `y` is the focus height as a share of the body (0 feet, 1 head). */
-  overview?: { zoom: number; y: number };
+  /** How the idle view frames the body: `zoom` > 1 moves in, `y` is the focus height as a share of the body (0 feet, 1 head), `rot` holds a fixed angle instead of slowly spinning. */
+  overview?: { zoom: number; y: number; rot?: number };
   className?: string;
 };
 
@@ -106,8 +106,9 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
       const heat = new Map<string, number>();
 
       // State
-      let rot = 0.35;
-      let rotTarget = 0.35;
+      const restRot = overviewRef.current.rot;
+      let rot = restRot ?? 0.35;
+      let rotTarget = rot;
       let dragging = false;
       let dragMoved = 0;
       let lastX = 0;
@@ -200,15 +201,16 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
 
         if (slug !== currentSlug) {
           currentSlug = slug;
-          if (view) {
+          const target = view?.rot ?? restRot;
+          if (target !== undefined) {
             // Shortest way round to the view angle
             const twoPi = Math.PI * 2;
-            rotTarget = view.rot + Math.round((rot - view.rot) / twoPi) * twoPi;
+            rotTarget = target + Math.round((rot - target) / twoPi) * twoPi;
           }
           ready.current?.setAttribute("data-ready", "1");
         }
 
-        if (!view && !dragging && !reduce) {
+        if (!view && restRot === undefined && !dragging && !reduce) {
           rotTarget += dt * 0.28;
         }
         const ease = 1 - Math.pow(0.0015, dt);
