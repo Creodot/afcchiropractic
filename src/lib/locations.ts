@@ -18,7 +18,6 @@ export type Location = {
   services: string[];
   intro: string;
   image: string;
-  extra?: string;
   reservedParking?: boolean;
   oldPath: string;
 };
@@ -54,7 +53,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Gilbert brings together chiropractic care, physical medicine, and supportive services to help patients address pain and movement limitations, with coordinated care and practical guidance for injuries and musculoskeletal concerns.",
-    image: "/photos/chiro-adjust-2.jpg",
+    image: "/photos/clinics/gilbert.jpg",
     oldPath: "/gilbert-clinic.html",
   },
   {
@@ -77,8 +76,7 @@ export const locations: Location[] = [
     services: [...core, "laser-therapy"],
     intro:
       "AFC Desert Ridge provides an integrated approach to musculoskeletal health, pain management, and rehabilitation, and is our only clinic offering advanced laser therapy with the Zimmer Opton Pro.",
-    image: "/photos/rehab-band.jpg",
-    extra: "Only AFC clinic with Zimmer Opton Pro laser therapy",
+    image: "/photos/clinics/desert-ridge.jpg",
     oldPath: "/desert-ridge-clinic.html",
   },
   {
@@ -108,7 +106,7 @@ export const locations: Location[] = [
     ],
     intro:
       "AFC East Mesa offers an integrated approach to chiropractic care, physical medicine, and musculoskeletal health — including allergy testing and solutions on-site.",
-    image: "/photos/team-candid.jpg",
+    image: "/photos/clinics/east-mesa.jpg",
     oldPath: "/east-mesa-clinic.html",
   },
   {
@@ -132,7 +130,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Mesa offers chiropractic care and physical medicine to help patients address musculoskeletal discomfort, movement limitations, and injury-related concerns.",
-    image: "/photos/afc-mesa-staff-ben.jpg",
+    image: "/photos/clinics/mesa.jpg",
     oldPath: "/mesa-clinic.html",
   },
   {
@@ -151,7 +149,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Peoria offers an integrated approach to chiropractic care, physical medicine, and injury-related concerns, including sports injury support for strains, joint discomfort, and mobility issues.",
-    image: "/photos/afc-peoria-pt-exercise.jpg",
+    image: "/photos/clinics/peoria.jpg",
     oldPath: "/peoria-clinic.html",
   },
   {
@@ -174,7 +172,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Phoenix provides an integrated approach to musculoskeletal health, pain management, and rehabilitation, bringing chiropractic and medical expertise together under one roof.",
-    image: "/photos/chiro-shoulder.jpg",
+    image: "/photos/clinics/phoenix.jpg",
     oldPath: "/phoenix-clinic.html",
   },
   {
@@ -203,7 +201,7 @@ export const locations: Location[] = [
     ],
     intro:
       "AFC San Tan Valley offers an integrated approach to chiropractic care, physical medicine, and injury-related concerns, plus medically guided nutrition and detox programs.",
-    image: "/photos/rehab-stretch.jpg",
+    image: "/photos/clinics/san-tan-valley.jpg",
     oldPath: "/san-tan-valley-clinic.html",
   },
   {
@@ -226,7 +224,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Surprise offers an integrated approach to chiropractic care, physical medicine, and injury-related concerns for patients with pain, mobility limitations, sports injuries, and accident-related concerns.",
-    image: "/photos/provider-care.jpg",
+    image: "/photos/clinics/surprise.jpg",
     oldPath: "/surprise-clinic.html",
   },
   {
@@ -249,7 +247,7 @@ export const locations: Location[] = [
     services: core,
     intro:
       "AFC Tempe–Chandler offers an integrated approach to chiropractic care, physical medicine, and injury-related concerns, evaluating your symptoms, lifestyle, and goals.",
-    image: "/photos/chiro-adjust-3.jpg",
+    image: "/photos/clinics/tempe-chandler.jpg",
     oldPath: "/tempe--chandler-clinic.html",
   },
 ];

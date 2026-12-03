@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -8,6 +8,7 @@ import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LocateFixed,
 import { locations } from "@/lib/locations";
 import { nearestClinic } from "@/lib/geo";
 import { getLenis } from "./motion/SmoothScroll";
+import { useDialog } from "./useDialog";
 import { SkeletonCanvas } from "./skeleton/SkeletonCanvas";
 
 const concerns = [
@@ -100,7 +101,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[12px] font-medium">What hurts?</span>
-                <span className="block truncate text-[15px] text-faint">Lower back, neck, headaches…</span>
+                <span className="block truncate text-[15px] text-muted">Lower back, neck, headaches…</span>
               </span>
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-red text-white">
                 <Search className="size-5" />
@@ -157,7 +158,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
 
             {menu === "concern" && (
               <div
-                role="listbox"
+                role="group"
                 aria-label="Common reasons"
                 className="menu-pop absolute top-full left-0 z-20 mt-3 w-[440px] rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
               >
@@ -167,8 +168,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                     <button
                       key={c}
                       type="button"
-                      role="option"
-                      aria-selected={concern === c}
+                      aria-pressed={concern === c}
                       onClick={() => pickConcern(c)}
                       onPointerEnter={() => setPreview(concernArea[c] ?? null)}
                       onPointerLeave={() => setPreview(null)}
@@ -186,7 +186,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
 
             {menu === "clinic" && (
               <div
-                role="listbox"
+                role="group"
                 aria-label="Clinics"
                 className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-[460px] overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
               >
@@ -203,8 +203,6 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                   <button
                     key={l.slug}
                     type="button"
-                    role="option"
-                    aria-selected={false}
                     onClick={() => book(l.slug)}
                     className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-bone-2 focus-visible:bg-bone-2"
                   >
@@ -260,7 +258,6 @@ function MenuTrigger({ ref, label, open, onToggle, className, children }: MenuTr
     <button
       ref={ref}
       type="button"
-      aria-haspopup="listbox"
       aria-expanded={open}
       onClick={onToggle}
       className={clsx(
@@ -288,30 +285,35 @@ type SheetProps = {
   onClinic: (slug: string) => void;
 };
 
+const nearMeLabel = {
+  idle: "Use my location",
+  locating: "Finding your nearest clinic…",
+  failed: "Couldn’t get your location, pick below",
+};
+
 /** Phone flow: full-screen "What hurts?" list, then a full-screen clinic list that books on tap. */
 function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: SheetProps) {
-  const [locating, setLocating] = useState(false);
-  const onKey = useEffectEvent((e: KeyboardEvent) => e.key === "Escape" && onClose());
+  const [geo, setGeo] = useState<keyof typeof nearMeLabel>("idle");
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialog({ open: true, panel: dialog, onClose, closeWhen: "(min-width: 640px)" });
 
   useEffect(() => {
     const lenis = getLenis();
     const html = document.documentElement;
-    const handler = (e: KeyboardEvent) => onKey(e);
     html.style.overflow = "hidden";
     lenis?.stop();
-    window.addEventListener("keydown", handler);
     return () => {
       html.style.overflow = "";
       lenis?.start();
-      window.removeEventListener("keydown", handler);
     };
   }, []);
 
   const nearMe = () => {
-    setLocating(true);
+    if (!("geolocation" in navigator)) return setGeo("failed");
+    setGeo("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => onClinic(nearestClinic(c.latitude, c.longitude)),
-      () => setLocating(false),
+      () => setGeo("failed"),
       { timeout: 10000 },
     );
   };
@@ -321,7 +323,7 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
   const row = "flex w-full items-center gap-4 border-b border-line py-4 text-left active:bg-bone-2";
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in fixed inset-0 z-[60] flex flex-col bg-white sm:hidden">
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="sheet-in fixed inset-0 z-[60] flex flex-col bg-white sm:hidden">
       <header className="grid h-14 shrink-0 grid-cols-[44px_1fr_44px] items-center border-b border-line px-2">
         <button
           type="button"
@@ -352,11 +354,11 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
             <p className="pt-4 pb-1 text-[13px] text-muted">
               For <span className="text-ink">{concern.toLowerCase()}</span>. Pick a clinic and we’ll open your booking.
             </p>
-            <button type="button" onClick={nearMe} disabled={locating} className={clsx(row, "disabled:opacity-60")}>
+            <button type="button" onClick={nearMe} disabled={geo === "locating"} className={clsx(row, "disabled:opacity-60")}>
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-red/10 text-red">
                 <LocateFixed className="size-5" />
               </span>
-              <span className="flex-1 text-[17px] font-medium text-red">{locating ? "Finding your nearest clinic…" : "Use my location"}</span>
+              <span className="flex-1 text-[17px] font-medium text-red">{nearMeLabel[geo]}</span>
             </button>
             <ul>
               {locations.map((l) => (

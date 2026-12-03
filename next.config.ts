@@ -2,33 +2,13 @@ import type { NextConfig } from "next";
 import { locations } from "./src/lib/locations";
 import { services } from "./src/lib/services";
 import { conditions, legacyConditionRedirects } from "./src/lib/conditions";
+import { buildLegacyRedirects, legacyPatterns } from "./src/lib/legacy-redirects";
 
 /**
  * 301s from every URL on the old Weebly site, so existing Google rankings and backlinks
- * transfer to the new pages instead of hitting 404s.
+ * transfer to the new pages instead of hitting 404s. The table lives in src/lib/legacy-redirects.ts.
  */
-const legacy: Record<string, string> = {
-  "/index.html": "/",
-  "/about-afc.html": "/about",
-  "/our-approach.html": "/about",
-  "/our-story.html": "/about",
-  "/afc-gives-back.html": "/about",
-  "/myths-debunked.html": "/about",
-  "/take-a-tour.html": "/about",
-  "/our-team.html": "/team",
-  "/our-services.html": "/services",
-  "/clinic-locations.html": "/locations",
-  "/appointments.html": "/book",
-  "/patient-portal.html": "/book",
-  "/insurance-coverage.html": "/insurance",
-  "/careers.html": "/about",
-  "/privacy-policy.html": "/",
-  "/terms--condtions.html": "/",
-  ...Object.fromEntries(locations.map((l) => [l.oldPath, `/locations/${l.slug}`])),
-  ...Object.fromEntries(services.flatMap((s) => s.oldPaths.map((p) => [p, `/services/${s.slug}`]))),
-  ...Object.fromEntries(conditions.map((c) => [c.oldPath, `/conditions/${c.slug}`])),
-  ...legacyConditionRedirects,
-};
+const legacy = buildLegacyRedirects({ locations, services, conditions, legacyConditionRedirects });
 
 /** GitHub Pages build (`GITHUB_PAGES=true`): static export served from /afcchiropractic, no server features. */
 const pages = process.env.GITHUB_PAGES === "true";
@@ -61,10 +41,7 @@ const nextConfig: NextConfig = {
         async redirects() {
           return [
             ...Object.entries(legacy).map(([source, destination]) => ({ source, destination, permanent: true })),
-            // Provider bio pages (e.g. /ryan-sculley-dc.html) → team page
-            { source: "/:name(.*-(?:dc|pa|pa-c|pa-c-rd)).html", destination: "/team", permanent: true },
-            { source: "/afc-blog/:path*", destination: "/conditions", permanent: false },
-            { source: "/afcgotmyback/:path*", destination: "/conditions", permanent: false },
+            ...legacyPatterns,
           ];
         },
       }),

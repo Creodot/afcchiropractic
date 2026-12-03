@@ -1,16 +1,64 @@
+/**
+ * The production origin. This is the ONE constant to change if the live domain ever changes:
+ * canonicals, Open Graph URLs, JSON-LD, sitemap.xml and robots.txt are all derived from it.
+ */
+export const PRODUCTION_URL = "https://www.afcchiropractic.com";
+
+/** GitHub Pages preview: a static export served under a base path. It is never indexed (see `isPreview`). */
+export const PREVIEW_URL = "https://creodot.github.io/afcchiropractic";
+
+/** True for the static export (`GITHUB_PAGES=true`), which is served with trailing slashes. */
+const staticExport = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
+
+/**
+ * Where this build is served from, without a trailing slash and including any base path.
+ * `NEXT_PUBLIC_SITE_URL` overrides it, e.g. to ship the static export on the production domain.
+ */
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || (staticExport ? PREVIEW_URL : PRODUCTION_URL)).replace(/\/+$/, "");
+
+/** Any build that isn't served from the production origin is kept out of search engines. */
+export const isPreview = siteUrl !== PRODUCTION_URL;
+
+/**
+ * Absolute URL for a root-relative path ("/locations/mesa", "/photos/x.jpg", "/#org").
+ * Page paths get the trailing slash the static export serves them with; files, queries and hashes are left alone.
+ */
+export function absoluteUrl(path = "/"): string {
+  if (path === "/" || path === "") return `${siteUrl}/`;
+  const [pathname, suffix = ""] = path.split(/(?=[?#])/, 2);
+  const isFile = /\.[a-z0-9]+$/i.test(pathname);
+  const slash = staticExport && !isFile && !pathname.endsWith("/") ? "/" : "";
+  return `${siteUrl}${pathname}${slash}${suffix}`;
+}
+
 export const site = {
   name: "AFC Physical Medicine & Chiropractic Centers",
   shortName: "AFC Chiropractic",
-  url: "https://www.afcchiropractic.com",
+  legalName: "AFC Physical Medicine & Chiropractic Centers",
+  url: siteUrl,
   description:
-    "Integrated chiropractic care and physical medicine across 9 Phoenix-area clinics. Chiropractors and physician assistants under one roof, most major insurance accepted.",
+    "Looking for a chiropractor near you? AFC Physical Medicine & Chiropractic has 9 Phoenix-area clinics for pain relief and injury recovery. Insurance accepted.",
   foundingYear: 1990,
   phones: {
     newPatients: { label: "480-568-1837", tel: "+14805681837" },
     existingPatients: { label: "480-405-8081", tel: "+14804058081" },
   },
   referralFax: "888-503-3312",
-  social: [] as string[],
+  /** Shared AFC privacy policy, hosted on the group site (the old site linked here as well). */
+  privacyPolicy: "https://www.afcmed.com/privacy-policy.html",
+  /** Official profiles, carried over from the previous site. Used as schema.org `sameAs`. */
+  social: [
+    { name: "Facebook", url: "https://www.facebook.com/AFCChiropractic" },
+    { name: "Instagram", url: "https://www.instagram.com/afc_chiropractic/" },
+    { name: "X (Twitter)", url: "https://twitter.com/AFCChiropractic" },
+    { name: "YouTube", url: "https://www.youtube.com/channel/UCGh6YTIzoFN5CGSe2xIstww" },
+  ],
+  twitterHandle: "@AFCChiropractic",
+  /** Search Console / Meta ownership tokens from the previous site, so verification survives the relaunch. */
+  verification: {
+    google: ["Rmz0S7yZCZTKCAAzFKrcbvO9ZK7-23C0uumjD7GTXps", "GgKRUqom6jcKuC6vAmz2X7EUNYPxda38O9SfROBIRo0"],
+    facebookDomain: "22uaeeuwk9fpsv8lhqa8fa0m4gn238",
+  },
 } as const;
 
 export const nav = [

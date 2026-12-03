@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -27,12 +28,12 @@ export function LocationsExplorer({ limit }: { limit?: number }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Filter clinics by area" className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <div role="group" aria-label="Filter clinics by area" className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {regions.map((r) => (
           <button
             key={r}
-            role="tab"
-            aria-selected={region === r}
+            type="button"
+            aria-pressed={region === r}
             onClick={() => setRegion(r)}
             className={clsx(
               "h-10 shrink-0 rounded-full border px-4 text-sm transition-colors",
@@ -58,6 +59,15 @@ export function LocationsExplorer({ limit }: { limit?: number }) {
 function LocationCard({ loc }: { loc: Location }) {
   return (
     <article className="group relative flex flex-col rounded-[1.25rem] border border-ink/10 bg-white/60 p-5 transition-colors duration-500 hover:border-ink/25 hover:bg-white lg:p-6">
+      <div className="relative -mx-2 -mt-2 mb-5 aspect-[16/10] overflow-hidden rounded-xl bg-sand lg:-mx-3 lg:-mt-3">
+        <Image
+          src={loc.image}
+          alt={`Care at AFC ${loc.name}`}
+          fill
+          sizes="(min-width:1280px) 30vw, (min-width:768px) 50vw, 100vw"
+          className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+        />
+      </div>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-muted">{loc.region}</p>
@@ -83,7 +93,7 @@ function LocationCard({ loc }: { loc: Location }) {
       <div className="relative z-10 mt-6 flex gap-2 pt-1">
         <a
           href={`tel:${loc.phone.tel}`}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-sm text-bone hover:bg-ink-soft"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-sm text-bone hover:bg-ink-soft"
         >
           <Phone className="size-3.5" /> {loc.phone.label}
         </a>
@@ -92,7 +102,7 @@ function LocationCard({ loc }: { loc: Location }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Directions to AFC ${loc.name}`}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-ink/15 px-4 text-sm hover:border-ink"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink/15 px-4 text-sm hover:border-ink"
         >
           <Navigation className="size-3.5" /> Directions
         </a>

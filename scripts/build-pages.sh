@@ -4,12 +4,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SERVER_ONLY=(src/app/api src/app/robots.ts src/app/sitemap.ts src/app/opengraph-image.tsx)
+SERVER_ONLY=(src/app/api)
+# robots.txt and sitemap.xml are exported as static files, which needs an explicit `force-static`.
+# That option can't live in the source: the server build uses Cache Components, which rejects it.
+FORCE_STATIC=(src/app/robots.ts src/app/sitemap.ts)
 # `instant` is a Cache Components option, which static export can't use.
 INSTANT=(src/app/services/[slug]/page.tsx src/app/locations/[slug]/page.tsx src/app/conditions/[slug]/page.tsx)
 STASH="$(mktemp -d)"
 restore() {
-  for p in "${SERVER_ONLY[@]}" "${INSTANT[@]}"; do
+  for p in "${SERVER_ONLY[@]}" "${INSTANT[@]}" "${FORCE_STATIC[@]}"; do
     if [ -e "$STASH/$p" ]; then rm -rf "$p"; mkdir -p "$(dirname "$p")"; mv "$STASH/$p" "$p"; fi
   done
   rm -rf "$STASH"
@@ -21,9 +24,17 @@ for p in "${INSTANT[@]}"; do
   grep -v '^export const instant = false;$' "$STASH/$p" > "$p"
 done
 
+for p in "${FORCE_STATIC[@]}"; do
+  mkdir -p "$STASH/$(dirname "$p")" && cp "$p" "$STASH/$p"
+  printf '\nexport const dynamic = "force-static";\n' >> "$p"
+done
+
 rm -rf out
 GITHUB_PAGES=true pnpm build
 
-# Preview site: keep it out of search results, and let Pages serve the _next folder.
-printf 'User-agent: *\nDisallow: /\n' > out/robots.txt
+# Pages can't issue 301s, so every old-site URL gets a redirect stub page (see src/lib/legacy-redirects.ts).
+NEXT_PUBLIC_STATIC_DEMO=true node --no-warnings scripts/legacy-redirects.mjs out
+
+# Let Pages serve the _next folder. (Search engines are kept out of the preview by the noindex robots
+# meta tag on every page; a robots.txt under a sub-path is not read by crawlers.)
 touch out/.nojekyll

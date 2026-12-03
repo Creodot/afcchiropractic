@@ -7,7 +7,7 @@
   --color-ink: #0c0c0d;
   --color-ink-2: #18181a;
   --color-ink-soft: #46464b;
-  --color-muted: #87878d;
+  --color-muted: #6b6b70;
   --color-faint: #b4b4b9;
   --color-line: #ebebea;
   --color-red: #d7262e;
@@ -72,6 +72,15 @@
   .js [data-hero] [data-pop] {
     transform: scale(0);
   }
+  /* Failsafe (see the inline script in layout.tsx and MotionScope): never leave content hidden. */
+  .motion-off [data-reveal],
+  .motion-off [data-reveal-stagger] > *,
+  .motion-off [data-hero] [data-w],
+  .motion-off [data-hero] [data-pop],
+  .motion-off .split-line {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     .js [data-hero] [data-w],
     .js [data-hero] [data-pop] {
@@ -126,7 +135,8 @@
   .display em,
   .serif-em {
     font-style: normal;
-    color: var(--color-faint);
+    /* Lightest grey that still clears 3:1 for large text on white and bone-2 (WCAG 1.4.3). */
+    color: #8a8a8f;
   }
   .display em.text-red {
     color: var(--color-red);
@@ -179,8 +189,18 @@
   .marquee-track {
     animation: marquee 38s linear infinite;
   }
+  .map-pin::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-red);
+    animation: pin-ping 3.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    animation-delay: inherit;
+  }
   @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
+    .marquee-track,
+    .map-pin::after {
       animation: none;
     }
   }
@@ -189,6 +209,18 @@
   }
   .no-scrollbar {
     scrollbar-width: none;
+  }
+}
+
+@keyframes pin-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  55%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
   }
 }
 

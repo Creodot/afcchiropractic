@@ -11,7 +11,7 @@ const LOGOS = {
   mark: { src: "/brand/afc-mark.svg", width: 118, height: 43, className: "h-8 w-auto lg:h-9" },
 } as const;
 
-export function Logo({ className, mark = false }: { className?: string; mark?: boolean }) {
+export function Logo({ className, mark = false, priority = false }: { className?: string; mark?: boolean; priority?: boolean }) {
   const logo = mark ? LOGOS.mark : LOGOS.full;
   return (
     <Image
@@ -19,7 +19,7 @@ export function Logo({ className, mark = false }: { className?: string; mark?: b
       alt="AFC Physical Medicine & Chiropractic Centers"
       width={logo.width}
       height={logo.height}
-      priority
+      priority={priority}
       unoptimized
       className={clsx(logo.className, className)}
     />
@@ -38,9 +38,9 @@ export function Button({ variant = "primary", size = "md", icon = true, classNam
       {...props}
       className={twMerge(
         clsx(
-          "group relative inline-flex items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.97]",
-          size === "md" ? "h-10 px-4 text-[14px]" : "h-12 px-5 text-[15px] lg:h-[3.25rem] lg:px-6",
-          icon && (size === "md" ? "pr-3" : "pr-4 lg:pr-5"),
+          "group relative inline-flex items-center justify-center gap-1.5 rounded-[14px] font-medium whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] active:scale-[0.97]",
+          size === "md" ? "h-12 px-6 text-[15px]" : "h-14 px-7 text-[16px]",
+          icon && (size === "md" ? "pr-4" : "pr-5"),
           variant === "primary" &&
             "bg-red text-white shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_10px_24px_-12px_rgba(215,38,46,0.7)] hover:bg-red-deep",
           variant === "dark" && "bg-ink text-white hover:bg-ink-soft",

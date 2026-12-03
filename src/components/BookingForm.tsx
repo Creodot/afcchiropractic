@@ -27,6 +27,15 @@ const serviceToReason: Record<string, string> = {
   "weight-management": "Nutrition / weight",
 };
 
+// Every service slug we know of: anything a clinic offers, plus the ones mapped to a reason above.
+const knownServices = new Set([...locations.flatMap((l) => l.services), ...Object.keys(serviceToReason)]);
+
+/** Clinics that offer `service`; every clinic when no service is given or none offers it. */
+function clinicsFor(service: string) {
+  const offering = service ? locations.filter((l) => l.services.includes(service)) : [];
+  return offering.length ? offering : locations;
+}
+
 const pickDate = "I have a date in mind";
 const whenOptions = ["As soon as possible", "This week", "Next week", pickDate];
 const callTimes = ["ASAP", "Morning", "Afternoon"];
@@ -52,7 +61,8 @@ type StepId =
 
 type ChoiceKey = "location" | "reason" | "when" | "contactTime" | "insured";
 
-type Status = "idle" | "sending" | "done" | "error";
+// "demo": the static preview build, which has no server to receive the request.
+type Status = "idle" | "sending" | "done" | "demo" | "error";
 const noop = () => () => {};
 
 const empty: Answers = {
@@ -129,6 +139,7 @@ export function BookingForm() {
   );
   const [appliedSearch, setAppliedSearch] = useState("");
   const [a, setA] = useState<Answers>(empty);
+  const [service, setService] = useState("");
   const [preset, setPreset] = useState<Preset[]>([]);
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -143,11 +154,17 @@ export function BookingForm() {
     const params = new URLSearchParams(search);
     const loc = params.get("location");
     const concern = params.get("concern")?.trim().slice(0, 80);
-    const reason = concern || serviceToReason[params.get("service") ?? ""];
-    const known = loc && locations.some((l) => l.slug === loc);
+    const svc = params.get("service") ?? "";
+    const nextService = knownServices.has(svc) ? svc : "";
+    const reason = concern || serviceToReason[nextService];
+    const allowed = clinicsFor(nextService);
+    // A ?location= that doesn't offer the service is ignored; a service only one clinic offers picks that clinic.
+    const presetLoc = loc && allowed.some((l) => l.slug === loc) ? loc : nextService && allowed.length === 1 ? allowed[0].slug : "";
+    const known = Boolean(presetLoc);
+    setService(nextService);
     setA((prev) => ({
       ...prev,
-      location: known ? loc : prev.location,
+      location: presetLoc || (allowed.some((l) => l.slug === prev.location) ? prev.location : ""),
       reason: reason || prev.reason,
     }));
     setPreset([...(known ? (["location"] as const) : []), ...(reason ? (["reason"] as const) : [])]);
@@ -157,10 +174,14 @@ export function BookingForm() {
   const steps = stepsFor(a, preset);
   const step = steps[Math.min(index, steps.length - 1)];
   if (editing && step === "review") setEditing(false);
-  const loc = locations.find((l) => l.slug === a.location);
+  const clinics = clinicsFor(service);
+  const loc = clinics.find((l) => l.slug === a.location);
   const first = a.firstName.trim();
   const progress = Math.round((index / (steps.length - 1)) * 100);
   const whenValue = a.when === pickDate ? a.date : a.when;
+
+  const check = (id: StepId, answers: Answers) =>
+    id === "location" && !clinics.some((l) => l.slug === answers.location) ? "Please pick a clinic" : errorFor(id, answers);
 
   const set = <K extends keyof Answers>(key: K, value: Answers[K]) => {
     setA((prev) => ({ ...prev, [key]: value }));
@@ -181,7 +202,7 @@ export function BookingForm() {
 
   const edit = (id: StepId) => {
     setEditing(step === "review");
-    if (id === "location" || id === "reason") {
+    if ((id === "location" || id === "reason") && preset.some((p) => p === id)) {
       const unlocked = preset.filter((p) => p !== id);
       setPreset(unlocked);
       window.clearTimeout(advanceTimer.current);
@@ -194,17 +215,21 @@ export function BookingForm() {
   };
 
   const next = () => {
-    const msg = errorFor(step, a);
+    const msg = check(step, a);
     if (msg) return setError(msg);
-    if (step === "review") return submit();
-    go(after(a));
+    if (step !== "review") return go(after(a));
+    // Re-check every answer before sending; jump to the first one that's missing or invalid.
+    const invalid = stepsFor(a, []).find((id) => check(id, a));
+    if (!invalid) return submit();
+    edit(invalid);
+    setError(check(invalid, a));
   };
 
   const choose = <K extends ChoiceKey>(key: K, value: Answers[K], advance = true) => {
+    window.clearTimeout(advanceTimer.current);
     set(key, value);
     if (!advance) return;
     const target = after({ ...a, [key]: value });
-    window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
       setDir(1);
       setIndex(target);
@@ -213,18 +238,19 @@ export function BookingForm() {
 
   async function submit() {
     if (status === "sending") return;
-    setStatus("sending");
-    // The static demo build (GitHub Pages) has no server to receive the request.
+    // The static demo build (GitHub Pages) has no server to receive the request: say so instead of faking success.
     if (process.env.NEXT_PUBLIC_STATIC_DEMO) {
-      setStatus("done");
+      setStatus("demo");
       return;
     }
+    setStatus("sending");
     try {
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...a,
+          service,
           insuranceCompany: a.insured === "yes" ? a.insuranceCompany : "",
           date: whenValue,
           smsOptIn: a.smsOptIn ? "on" : "",
@@ -239,13 +265,16 @@ export function BookingForm() {
   useLayoutEffect(() => {
     const el = panel.current;
     if (!el) return;
-    el.querySelector<HTMLInputElement>("input[type=text], input[type=tel], input[type=email]")?.focus({ preventScroll: true });
+    // Move focus into the new step: its text field, or else its heading (choice, review and completion steps).
+    const target =
+      el.querySelector<HTMLElement>("input[type=text], input[type=tel], input[type=email]") ?? el.querySelector<HTMLElement>("[data-step-heading]");
+    target?.focus({ preventScroll: true });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(el, { opacity: 0, y: 36 * dir }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" });
-  }, [index, status, dir]);
+  }, [index, step, status, dir]);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (status === "done" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (status === "done" || status === "demo" || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const typing = e.target instanceof Element && e.target.matches("input, textarea, select");
     if (e.key === "ArrowUp" && !typing) {
       e.preventDefault();
@@ -258,6 +287,8 @@ export function BookingForm() {
       return;
     }
     if (typing || e.key.length !== 1) return;
+    // Letter shortcuts only while focus is inside the current step (WCAG 2.1.4), never page-wide.
+    if (!(e.target instanceof Node && panel.current?.contains(e.target))) return;
     const choice = panel.current?.querySelectorAll<HTMLButtonElement>("[data-choice]")[LETTERS.indexOf(e.key.toUpperCase())];
     if (choice) {
       e.preventDefault();
@@ -274,10 +305,34 @@ export function BookingForm() {
     };
   }, []);
 
+  const phone = loc?.phone ?? site.phones.newPatients;
+
+  if (status === "demo") {
+    return (
+      <div ref={panel} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16" role="status">
+        <h2 data-step-heading tabIndex={-1} className="text-[1.75rem] font-medium tracking-[-0.03em] outline-none sm:text-[2.25rem]">
+          This preview can’t send requests.
+        </h2>
+        <p className="mt-4 max-w-md text-lg text-ink-soft">
+          Nothing was sent{first ? `, ${first}` : ""}. To book your appointment, please call {loc ? `our ${loc.name} team` : "us"} at{" "}
+          {phone.label}.
+        </p>
+        <a
+          href={`tel:${phone.tel}`}
+          className="mt-8 inline-flex h-12 items-center self-start rounded-lg bg-red px-6 font-medium text-white hover:bg-red-deep"
+        >
+          Call {phone.label}
+        </a>
+      </div>
+    );
+  }
+
   if (status === "done") {
     return (
       <div ref={panel} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16" role="status">
-        <h2 className="text-[1.75rem] font-medium tracking-[-0.03em] sm:text-[2.25rem]">Thanks{first ? `, ${first}` : ""}. We got your request.</h2>
+        <h2 data-step-heading tabIndex={-1} className="text-[1.75rem] font-medium tracking-[-0.03em] outline-none sm:text-[2.25rem]">
+          Thanks{first ? `, ${first}` : ""}. We got your request.
+        </h2>
         <p className="mt-4 max-w-md text-lg text-ink-soft">
           Our {loc?.name} team will call you to confirm your appointment and check your insurance. Want to talk now?
         </p>
@@ -361,7 +416,7 @@ export function BookingForm() {
         <div className="mt-8">
           {step === "location" && (
             <Choices wide>
-              {locations.map((l) => (
+              {clinics.map((l) => (
                 <Choice
                   key={l.slug}
                   selected={a.location === l.slug}
@@ -482,7 +537,8 @@ export function BookingForm() {
                   [
                     ["Clinic", loc?.name, "location"],
                     ["Reason", a.reason, "reason"],
-                    ["Name", `${a.firstName} ${a.lastName}`, "firstName"],
+                    ["First name", a.firstName, "firstName"],
+                    ["Last name", a.lastName, "lastName"],
                     ["Phone", a.phone, "phone"],
                     ["Email", a.email, "email"],
                     ["When", whenValue, "when"],
@@ -555,7 +611,15 @@ export function BookingForm() {
 }
 
 function Question({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-balance sm:text-[2.25rem]">{children}</h2>;
+  return (
+    <h2
+      data-step-heading
+      tabIndex={-1}
+      className="text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-balance outline-none sm:text-[2.25rem]"
+    >
+      {children}
+    </h2>
+  );
 }
 
 function Hint({ children }: { children: React.ReactNode }) {

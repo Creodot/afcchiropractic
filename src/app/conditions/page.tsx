@@ -3,13 +3,16 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/blocks";
 import { conditions } from "@/lib/conditions";
+import { JsonLd } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
+import { itemListSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Conditions We Treat",
+export const metadata: Metadata = pageMetadata({
+  title: "Conditions We Treat: Back, Neck & Joint Pain",
   description:
-    "Back pain, neck pain, sciatica, whiplash, headaches, knee, shoulder and hip pain — how AFC's chiropractors and medical providers evaluate and treat common conditions.",
-  alternates: { canonical: "/conditions" },
-};
+    "Back pain, neck pain, sciatica, whiplash, headaches, knee, shoulder and hip pain: how AFC's Arizona chiropractors evaluate and treat common conditions.",
+  path: "/conditions",
+});
 
 const groups = ["Back, Neck & Spine", "Joints & Mobility", "Chronic & Neurological"] as const;
 
@@ -58,6 +61,7 @@ export default function ConditionsPage() {
           issues and more. Not sure if we can help? Call your nearest clinic and ask.
         </p>
       </section>
+      <JsonLd data={itemListSchema("Conditions treated at AFC", conditions.map((c) => ({ name: c.name, href: `/conditions/${c.slug}` })))} />
     </>
   );
 }

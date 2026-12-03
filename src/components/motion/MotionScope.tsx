@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -9,7 +10,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const MOTION_SELECTOR =
-  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-parallax],[data-scrub-words],[data-count]";
+  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-scrub-words],[data-count]";
 
 /** React tags every DOM node it has hydrated with a `__reactFiber$…` key. */
 const isHydrated = (el: Element) =>
@@ -21,12 +22,14 @@ const isHydrated = (el: Element) =>
  *  data-reveal-stagger        same, staggered across direct children
  *  data-split / ="load"       masked line-by-line headline reveal (on scroll / on load)
  *  data-clip                  image wipe-in (child <img> scales down as it reveals)
- *  data-parallax="0.15"       scrubbed vertical drift (fraction of element height)
  *  data-scrub-words           words brighten one by one as you scroll through
  *  data-count="35"            number counts up
  */
 export function MotionScope({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  // The root template only remounts when the top-level segment changes (/services → /about), not between
+  // /services and /services/[slug], so re-run the setup for every new page.
+  const pathname = usePathname();
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -48,7 +51,8 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
         const q = gsap.utils.selector(root);
         mm = gsap.matchMedia();
 
-        mm.add(
+        try {
+          mm.add(
           {
             motion: "(prefers-reduced-motion: no-preference)",
             reduce: "(prefers-reduced-motion: reduce)",
@@ -173,24 +177,6 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
                 );
             });
 
-            q("[data-parallax]").forEach((el: HTMLElement) => {
-              const amt = Number(el.dataset.parallax || 0.15);
-              gsap.fromTo(
-                el,
-                { yPercent: -amt * 50 },
-                {
-                  yPercent: amt * 50,
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: el.parentElement ?? el,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            });
-
             q("[data-scrub-words]").forEach((el: HTMLElement) => {
               const split = SplitText.create(el, { type: "words" });
               gsap.fromTo(
@@ -225,6 +211,13 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
             });
           },
         );
+          document.documentElement.classList.add("motion-ok");
+        } catch (err) {
+          // A half-built animation can leave content at opacity 0: undo it and fall back to static content.
+          console.error("[motion]", err);
+          mm.revert();
+          document.documentElement.classList.add("motion-off");
+        }
       });
 
       waitForHydration();
@@ -238,7 +231,7 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
         window.removeEventListener("load", refresh);
       };
     },
-    { scope: root },
+    { scope: root, dependencies: [pathname], revertOnUpdate: true },
   );
 
   return <div ref={root}>{children}</div>;

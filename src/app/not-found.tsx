@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
 import { Button } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+  // Next already adds `noindex` to not-found pages; drop the canonical and the home page's social tags.
+  alternates: { canonical: null },
+  openGraph: null,
+  twitter: null,
+};
 
 export default function NotFound() {
   return (

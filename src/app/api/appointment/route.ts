@@ -13,6 +13,9 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ ok: false, error: "Invalid body" }, { status: 400 });
+  }
 
   const str = (k: string) => (typeof body[k] === "string" ? (body[k] as string).trim().slice(0, 200) : "");
   const req_ = { firstName: str("firstName"), lastName: str("lastName"), phone: str("phone"), email: str("email") };
@@ -28,6 +31,7 @@ export async function POST(req: Request) {
     ...req_,
     location: str("location"),
     reason: str("reason"),
+    service: str("service"),
     date: str("date"),
     contactTime: str("contactTime"),
     insured: str("insured"),

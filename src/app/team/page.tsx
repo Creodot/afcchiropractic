@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/blocks";
-import { Button, SectionHeading } from "@/components/ui";
+import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { locations } from "@/lib/locations";
 import { supervisingPhysicians, teamAt } from "@/lib/team";
+import { pageMetadata } from "@/lib/seo";
+import { teamSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Our Chiropractors & Physician Assistants",
+export const metadata: Metadata = pageMetadata({
+  title: "Our Arizona Chiropractors & Physician Assistants",
   description:
-    "Meet AFC's chiropractors, physician assistants and supervising physicians across nine Phoenix-area clinics.",
-  alternates: { canonical: "/team" },
-};
+    "Meet AFC's chiropractors, physician assistants and supervising physicians at 9 clinics in Gilbert, Mesa, Tempe, Phoenix, Peoria, Surprise and San Tan Valley.",
+  path: "/team",
+});
 
 export default function TeamPage() {
   return (
@@ -85,6 +87,7 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
+      <JsonLd data={teamSchema()} />
     </>
   );
 }

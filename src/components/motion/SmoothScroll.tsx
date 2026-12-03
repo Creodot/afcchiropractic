@@ -28,12 +28,19 @@ export function SmoothScroll() {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       if (!a) return;
-      const id = a.getAttribute("href");
-      if (!id || id === "#") return;
-      const target = document.querySelector(id);
+      const id = a.getAttribute("href")?.slice(1);
+      let target: HTMLElement | null = null;
+      try {
+        target = id ? document.getElementById(decodeURIComponent(id)) : null;
+      } catch {
+        return; // malformed escape: let the browser handle it
+      }
       if (!target) return;
       e.preventDefault();
-      lenis?.scrollTo(target as HTMLElement, { offset: -90 });
+      lenis?.scrollTo(target, { offset: -90 });
+      // Move keyboard focus too, as a native anchor jump would (the skip link relies on this).
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
     };
     document.addEventListener("click", onClick);
 

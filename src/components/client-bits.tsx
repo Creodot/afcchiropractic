@@ -7,6 +7,16 @@ import { formatTime } from "@/lib/locations";
 
 const noop = () => () => {};
 
+/** Re-render time-based UI every minute and when the tab becomes visible again. */
+const everyMinute = (cb: () => void) => {
+  const id = window.setInterval(cb, 60_000);
+  document.addEventListener("visibilitychange", cb);
+  return () => {
+    window.clearInterval(id);
+    document.removeEventListener("visibilitychange", cb);
+  };
+};
+
 export function CurrentYear() {
   const year = useSyncExternalStore(noop, () => new Date().getFullYear(), () => 2026);
   return <>{year}</>;
@@ -46,7 +56,7 @@ export function openStatus(loc: Pick<Location, "hours">) {
 export function OpenStatus({ hours, className }: { hours: Location["hours"]; className?: string }) {
   // Time-dependent: render only on the client to avoid hydration mismatch and keep pages static.
   const status = useSyncExternalStore(
-    noop,
+    everyMinute,
     () => JSON.stringify(openStatus({ hours })),
     () => "",
   );

@@ -80,9 +80,10 @@ function Hero() {
           <>
             <h1
               data-hero
-              aria-label="Where does it hurt?"
+              aria-label="Chiropractor and physical medicine clinics in Phoenix, AZ. Where does it hurt?"
               className="display text-[3.1rem] leading-[1.04] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem]"
             >
+              <span className="sr-only">Chiropractor and physical medicine clinics in Phoenix, AZ. </span>
               <span aria-hidden>
                 <W>Where</W> <W>does</W> <W>it</W> <br className="hidden lg:inline" />
                 <W className="text-red">hurt?</W>

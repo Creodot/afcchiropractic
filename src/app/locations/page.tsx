@@ -3,13 +3,17 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/blocks";
 import { ClinicMap } from "@/components/ClinicMap";
 import { LocationsExplorer } from "@/components/LocationsExplorer";
+import { JsonLd } from "@/components/ui";
+import { locations } from "@/lib/locations";
+import { pageMetadata } from "@/lib/seo";
+import { clinicSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Chiropractor Near Me — 9 Phoenix-Area Clinic Locations",
+export const metadata: Metadata = pageMetadata({
+  title: "Chiropractor Near Me: 9 Arizona Clinic Locations",
   description:
-    "Find an AFC Physical Medicine & Chiropractic clinic near you: Gilbert, Mesa, East Mesa, Phoenix, Desert Ridge, Peoria, Surprise, Tempe–Chandler and San Tan Valley.",
-  alternates: { canonical: "/locations" },
-};
+    "Find an AFC chiropractor near you in Gilbert, Mesa, Tempe, Chandler, Phoenix, Desert Ridge, Peoria, Surprise or San Tan Valley, AZ. Hours and directions.",
+  path: "/locations",
+});
 
 export default function LocationsPage() {
   return (
@@ -24,13 +28,16 @@ export default function LocationsPage() {
             Browse every clinic <ArrowRight className="size-3.5" />
           </a>
         </div>
+        <h2 className="sr-only">Map of AFC chiropractic clinics in the Phoenix area</h2>
         <div data-reveal className="mt-8 lg:mt-10">
           <ClinicMap />
         </div>
       </section>
       <section id="all-clinics" className="container-x scroll-mt-28 pb-16">
+        <h2 className="sr-only">All AFC clinic locations</h2>
         <LocationsExplorer />
       </section>
+      <JsonLd data={locations.map((l) => clinicSchema(l, { full: false }))} />
     </>
   );
 }

@@ -11,7 +11,7 @@ export function Carousel({ header, children, label }: { header: ReactNode; child
     const el = track.current;
     if (!el) return;
     const card = el.firstElementChild as HTMLElement | null;
-    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 0) * (window.innerWidth > 1024 ? 2 : 1), behavior: "smooth" });
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 0) * (window.innerWidth > 1024 ? 2 : 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
     <div>

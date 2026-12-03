@@ -3,15 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/blocks";
-import { Button } from "@/components/ui";
+import { Button, JsonLd } from "@/components/ui";
 import { services } from "@/lib/services";
+import { pageMetadata } from "@/lib/seo";
+import { itemListSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Chiropractic & Physical Medicine Services",
+export const metadata: Metadata = pageMetadata({
+  title: "Chiropractic & Physical Medicine Services in AZ",
   description:
-    "Chiropractic care, physical rehabilitation, sports medicine, accident & injury care, trigger point therapy, allergy testing and more at 9 AFC clinics across the Phoenix metro.",
-  alternates: { canonical: "/services" },
-};
+    "Chiropractic care, physical rehabilitation, sports medicine, accident & injury care, trigger point therapy and allergy testing at 9 AFC clinics in Arizona.",
+  path: "/services",
+});
 
 export default function ServicesPage() {
   return (
@@ -58,6 +60,7 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
+      <JsonLd data={itemListSchema("AFC services and treatments", services.map((s) => ({ name: s.name, href: `/services/${s.slug}` })))} />
     </>
   );
 }

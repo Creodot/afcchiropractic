@@ -9,6 +9,8 @@ import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { getService, services } from "@/lib/services";
 import { locations } from "@/lib/locations";
 import { site } from "@/lib/site";
+import { detailMetadata } from "@/lib/seo";
+import { serviceSchema } from "@/lib/schema";
 
 // Every slug is prerendered at build time; the whole page is URL-specific, so there's no shared shell to stream.
 export const instant = false;
@@ -20,12 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const s = getService((await params).slug);
   if (!s) return {};
-  return {
-    title: s.title,
-    description: s.metaDescription,
-    alternates: { canonical: `/services/${s.slug}` },
-    openGraph: { title: s.title, description: s.metaDescription, images: [s.image] },
-  };
+  return detailMetadata(`/services/${s.slug}`, s.title, s.metaDescription);
 }
 
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
@@ -47,7 +44,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         title={s.title}
         intro={s.summary}
         image={s.image}
-        imageAlt={s.name}
+        imageAlt={`${s.name} at AFC Physical Medicine & Chiropractic`}
       >
         <Button href={`/book?service=${s.slug}`}>Book an appointment</Button>
         <Button href={`tel:${site.phones.newPatients.tel}`} variant="outline" icon={false}>
@@ -70,17 +67,23 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </div>
         <aside className="lg:col-span-4 lg:col-start-9">
           <div data-reveal className="rounded-[var(--radius-xl2)] border border-ink/10 bg-white/60 p-6 lg:sticky lg:top-28">
-            <h2 className="text-sm font-medium uppercase tracking-[0.14em] text-muted">Available at</h2>
-            <ul className="mt-4 divide-y divide-ink/10">
-              {at.map((l) => (
-                <li key={l.slug}>
-                  <Link href={`/locations/${l.slug}`} className="group flex items-center justify-between py-3">
-                    <span className="font-medium group-hover:text-red">{l.name}</span>
-                    <span className="text-sm text-muted">{l.phone.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-sm font-medium uppercase tracking-[0.14em] text-muted">{at.length ? "Available at" : "Where to start"}</h2>
+            {at.length ? (
+              <ul className="mt-4 divide-y divide-ink/10">
+                {at.map((l) => (
+                  <li key={l.slug}>
+                    <Link href={`/locations/${l.slug}`} className="group flex items-center justify-between py-3">
+                      <span className="font-medium group-hover:text-red">{l.name}</span>
+                      <span className="text-sm text-muted">{l.phone.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
+                Ask about {s.name.toLowerCase()} at your visit, or call {site.phones.newPatients.label} and we’ll point you to the right clinic.
+              </p>
+            )}
             <Button href={`/book?service=${s.slug}`} className="mt-6 w-full justify-between">
               Request a visit
             </Button>
@@ -164,17 +167,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </div>
       </section>
 
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "MedicalWebPage",
-          name: s.title,
-          description: s.metaDescription,
-          url: `${site.url}/services/${s.slug}`,
-          about: { "@type": "MedicalTherapy", name: s.name },
-          publisher: { "@id": `${site.url}/#org` },
-        }}
-      />
+      <JsonLd data={serviceSchema(s)} />
     </>
   );
 }

@@ -10,6 +10,8 @@ import { fullAddress, getLocation, locations, mapsUrl, weeklyHours } from "@/lib
 import { getService } from "@/lib/services";
 import { teamAt } from "@/lib/team";
 import { clinicSchema } from "@/lib/schema";
+import { conditions } from "@/lib/conditions";
+import { localSeoFor, locationMetadata } from "@/lib/seo";
 
 // Every slug is prerendered at build time; the whole page is URL-specific, so there's no shared shell to stream.
 export const instant = false;
@@ -21,14 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/locations/[slug]">): Promise<Metadata> {
   const l = getLocation((await params).slug);
   if (!l) return {};
-  const title = `Chiropractor in ${l.area}, AZ`;
-  const description = `AFC Physical Medicine & Chiropractic ${l.name}: ${fullAddress(l)}. Chiropractic care, rehab and physical medicine. Call ${l.phone.label} or book online.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/locations/${l.slug}` },
-    openGraph: { title: `${title} | AFC`, description, images: [l.image] },
-  };
+  return locationMetadata(l);
 }
 
 export default async function LocationPage({ params }: PageProps<"/locations/[slug]">) {
@@ -37,7 +32,12 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
   const hours = weeklyHours(l).filter((h) => h.day !== "Sa" && h.day !== "Su");
   const people = teamAt(l.slug);
   const svc = l.services.map(getService).filter((s) => s !== undefined);
+  const { place, areaServed } = localSeoFor(l);
   const faqs = [
+    {
+      q: `Where is the AFC chiropractor in ${place}, AZ?`,
+      a: `AFC ${l.name} is at ${fullAddress(l)}. Our chiropractors and medical providers see patients from ${areaServed.slice(0, -1).join(", ")} and ${areaServed.at(-1)}. Call ${l.phone.label} for directions or to schedule.`,
+    },
     {
       q: `What services are available at AFC ${l.name}?`,
       a: `Our ${l.name} clinic offers ${svc.map((s) => s.name.toLowerCase()).join(", ")}. Contact our team to learn more about available options.`,
@@ -72,7 +72,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
               AFC {l.name} · {l.region}
             </p>
             <h1 data-split="load" className="display text-balance text-[2.75rem] sm:text-6xl lg:text-[5.5rem]">
-              Chiropractic & physical medicine in <em>{l.area}.</em>
+              Chiropractic & physical medicine in <em>{`${l.area}, AZ.`}</em>
             </h1>
             <p data-reveal className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft lg:text-xl">
               {l.intro}
@@ -86,7 +86,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
           </div>
           <div className="lg:col-span-5">
             <div data-clip="load" className="relative aspect-[16/11] overflow-hidden rounded-[var(--radius-xl2)] bg-sand lg:aspect-[4/5]">
-              <Image src={l.image} alt={`Care at AFC ${l.name}`} fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+              <Image src={l.image} alt={`AFC Physical Medicine & Chiropractic clinic in ${place}, AZ`} fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
             </div>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
             href={mapsUrl(l)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/15 pt-0 text-sm hover:border-ink max-lg:mt-8"
+            className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink/15 pt-0 text-sm hover:border-ink max-lg:mt-8"
           >
             <Navigation className="size-4" /> Get directions
           </a>
@@ -226,6 +226,19 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
         </div>
         <div className="lg:col-span-7">
           <FaqList faqs={faqs} />
+        </div>
+      </section>
+
+      <section className="container-x pb-12">
+        <h2 className="mb-6 text-sm font-medium uppercase tracking-[0.14em] text-muted">
+          Conditions we commonly evaluate at AFC {l.name}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {conditions.map((c) => (
+            <Link key={c.slug} href={`/conditions/${c.slug}`} className="rounded-full border border-ink/15 px-4 py-2 text-sm hover:border-ink hover:bg-ink hover:text-bone">
+              {c.name}
+            </Link>
+          ))}
         </div>
       </section>
 

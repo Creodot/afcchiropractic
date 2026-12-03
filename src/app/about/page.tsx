@@ -3,13 +3,17 @@ import Image from "next/image";
 import { PageHero, FaqList, faqSchema } from "@/components/blocks";
 import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { site } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { webPageSchema } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "About AFC — Integrated Care Since 1990",
-  description:
-    "AFC Physical Medicine & Chiropractic Centers blends conventional medicine with holistic therapies. Family-owned feel, nine Valley clinics, same practitioner every visit.",
-  alternates: { canonical: "/about" },
-};
+const description =
+  "AFC Physical Medicine & Chiropractic Centers: Arizona chiropractors and medical providers blending conventional and holistic care at 9 Valley clinics since 1990.";
+
+export const metadata: Metadata = pageMetadata({
+  title: "About AFC: Arizona Chiropractors Since 1990",
+  description,
+  path: "/about",
+});
 
 const faqs = [
   {
@@ -110,7 +114,12 @@ export default function AboutPage() {
         <div className="lg:col-span-7">
           <FaqList faqs={faqs} />
         </div>
-        <JsonLd data={faqSchema(faqs)} />
+        <JsonLd
+          data={[
+            faqSchema(faqs),
+            webPageSchema({ path: "/about", name: "About AFC Physical Medicine & Chiropractic Centers", description, type: "AboutPage" }),
+          ]}
+        />
       </section>
     </>
   );

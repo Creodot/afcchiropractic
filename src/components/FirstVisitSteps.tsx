@@ -48,8 +48,16 @@ export function FirstVisitSteps() {
           >
             {String(i + 1).padStart(2, "0")}
           </span>
-          <div className={clsx("transition-opacity duration-500 lg:pt-0.5", i === active ? "lg:opacity-100" : "lg:opacity-35")}>
-            <h3 className="text-[1.4rem] font-medium leading-tight tracking-[-0.025em] lg:text-[1.75rem]">{step.title}</h3>
+          <div className="lg:pt-0.5">
+            {/* Emphasis comes from the title colour and the dot, so every step stays readable (WCAG 1.4.3). */}
+            <h3
+              className={clsx(
+                "text-[1.4rem] font-medium leading-tight tracking-[-0.025em] transition-colors duration-500 lg:text-[1.75rem]",
+                i !== active && "lg:text-muted",
+              )}
+            >
+              {step.title}
+            </h3>
             <p className="mt-2.5 max-w-md text-[15.5px] leading-relaxed text-muted lg:text-[16.5px]">{step.body}</p>
           </div>
         </li>

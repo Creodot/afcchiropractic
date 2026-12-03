@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { absoluteUrl, isPreview, site } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
+  // Previews (anything not on the production origin) are closed to crawlers.
+  if (isPreview) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
-    sitemap: `${site.url}/sitemap.xml`,
+    sitemap: absoluteUrl("/sitemap.xml"),
     host: site.url,
   };
 }

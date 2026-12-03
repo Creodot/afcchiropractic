@@ -23,6 +23,7 @@ export function MobileBookBar() {
 
   return (
     <div
+      inert={!show}
       className={clsx(
         "fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[var(--ease-out-expo)] lg:hidden",
         show ? "translate-y-0" : "translate-y-[130%]",

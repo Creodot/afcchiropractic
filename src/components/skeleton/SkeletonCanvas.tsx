@@ -36,11 +36,26 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
     let disposed = false;
     let cleanup = () => {};
 
+    const disposeTree = (obj: import("three").Object3D) =>
+      obj.traverse((o) => {
+        const mesh = o as import("three").Mesh;
+        mesh.geometry?.dispose();
+        for (const m of ([] as import("three").Material[]).concat(mesh.material ?? [])) {
+          (m as import("three").MeshBasicMaterial).map?.dispose();
+          m.dispose();
+        }
+      });
+
     (async () => {
       const THREE = await import("three");
       const { loadSkeleton, views, regionToCondition, BODY_HEIGHT } = await import("./anatomy");
       const { root, meshes, materials, nerveMat } = await loadSkeleton(THREE);
-      if (disposed) return;
+      if (disposed) {
+        disposeTree(root);
+        return;
+      }
+      // Grows as resources are created, so a failure part-way through can still clean up (see .catch below).
+      cleanup = () => disposeTree(root);
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -50,6 +65,11 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
       renderer.toneMappingExposure = 1.05;
       renderer.domElement.style.touchAction = "pan-y";
       el.prepend(renderer.domElement);
+      cleanup = () => {
+        disposeTree(root);
+        renderer.dispose();
+        renderer.domElement.remove();
+      };
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
@@ -160,7 +180,7 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
           dragMoved += Math.abs(dx);
           rotTarget += dx * 0.01;
           rot += dx * 0.01;
-        } else if (e.pointerType === "mouse") {
+        } else if (e.pointerType === "mouse" && e.target === renderer.domElement) {
           renderer.domElement.style.cursor = slugAt(e) ? "pointer" : "grab";
         }
       };
@@ -212,7 +232,7 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
         if (!view && restRot === undefined && !dragging && !reduce) {
           rotTarget += dt * 0.28;
         }
-        const ease = 1 - Math.pow(0.0015, dt);
+        const ease = reduce ? 1 : 1 - Math.pow(0.0015, dt);
         rot += (rotTarget - rot) * ease;
         body.rotation.y = rot;
 
@@ -233,12 +253,12 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
           const h = prev + (target - prev) * ease;
           heat.set(tag, h);
           m.color.copy(base).lerp(hot, h * 0.85);
-          m.emissive.copy(red).multiplyScalar(h * (0.35 + Math.sin(t * 3) * 0.08));
+          m.emissive.copy(red).multiplyScalar(h * (0.35 + (reduce ? 0 : Math.sin(t * 3) * 0.08)));
         });
         nerveMat.opacity += ((regions.has("nerve") ? 1 : 0) - nerveMat.opacity) * ease;
 
         // Pulse
-        if (view) {
+        if (view && !reduce) {
           pulse.position.copy(anchor);
           const phase = (t * 0.9) % 1;
           pulse.scale.setScalar((0.04 + phase * 0.08) * view.dist);
@@ -260,16 +280,19 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onCancel);
-        scene.traverse((o) => {
-          const mesh = o as import("three").Mesh;
-          mesh.geometry?.dispose();
-        });
+        disposeTree(scene);
         materials.forEach((m) => m.dispose());
         nerveMat.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };
-    })();
+    })().catch((err) => {
+      // No WebGL or the model failed to load: drop the spinner and leave the panel empty.
+      console.error("[skeleton]", err);
+      cleanup();
+      cleanup = () => {};
+      ready.current?.setAttribute("data-ready", "1");
+    });
 
     return () => {
       disposed = true;

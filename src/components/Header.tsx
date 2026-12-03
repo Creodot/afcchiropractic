@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { ArrowRight, ArrowUpRight, CalendarCheck, Menu, Phone, X } from "lucide-react";
 import { Logo } from "./ui";
 import { nav, site } from "@/lib/site";
 import { locations } from "@/lib/locations";
 import { getLenis } from "./motion/SmoothScroll";
+import { useDialog } from "./useDialog";
 
 const hints: Record<string, string> = {
   "/services": "Chiropractic, rehab and medical care",
@@ -23,6 +24,8 @@ export function Header() {
   const pathname = usePathname();
   const path = pathname.replace(/\/$/, "") || "/";
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   const [prevPath, setPrevPath] = useState(pathname);
   if (prevPath !== pathname) {
@@ -35,12 +38,10 @@ export function Header() {
     document.documentElement.style.overflow = open ? "hidden" : "";
     if (open) lenis?.stop();
     else lenis?.start();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   const close = () => setOpen(false);
+  useDialog({ open, panel: menu, onClose: close, closeWhen: "(min-width: 1024px)", extra: [toggle] });
   const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   return (
@@ -48,7 +49,7 @@ export function Header() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/[0.08] bg-white">
         <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home">
-            <Logo mark />
+            <Logo mark priority />
           </Link>
 
           {path === "/book" ? (
@@ -85,6 +86,7 @@ export function Header() {
                   Book an appointment <ArrowRight className="size-3.5" />
                 </Link>
                 <button
+                  ref={toggle}
                   type="button"
                   onClick={() => setOpen(!open)}
                   aria-expanded={open}
@@ -101,6 +103,7 @@ export function Header() {
       </header>
 
       <div
+        ref={menu}
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
@@ -138,7 +141,7 @@ export function Header() {
             open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
           )}
         >
-          <Link href="/book" onClick={close} className="flex h-14 items-center justify-center gap-2 rounded-full bg-red text-[16px] font-medium text-white active:bg-red-deep">
+          <Link href="/book" onClick={close} className="flex h-14 items-center justify-center gap-2 rounded-[14px] bg-red text-[16px] font-medium text-white active:bg-red-deep">
             <CalendarCheck className="size-5" /> Book an appointment
           </Link>
           <div className="divide-y divide-line rounded-2xl border border-line">

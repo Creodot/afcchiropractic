@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { JsonLd } from "./ui";
-import { site } from "@/lib/site";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import type { Faq } from "@/lib/services";
 
 export function FaqList({ faqs, className }: { faqs: Faq[]; className?: string }) {
@@ -24,36 +24,13 @@ export function FaqList({ faqs, className }: { faqs: Faq[]; className?: string }
   );
 }
 
-export function faqSchema(faqs: Faq[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-}
+export { faqSchema };
 
 export type Crumb = { name: string; href: string };
 
+/** Emits BreadcrumbList structured data (the trail itself isn't drawn on the page). */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const all = [{ name: "Home", href: "/" }, ...items];
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: all.map((c, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: c.name,
-          item: `${site.url}${c.href === "/" ? "" : c.href}`,
-        })),
-      }}
-    />
-  );
+  return <JsonLd data={breadcrumbSchema([{ name: "Home", href: "/" }, ...items])} />;
 }
 
 export function PageHero({

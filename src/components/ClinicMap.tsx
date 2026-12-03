@@ -10,19 +10,26 @@ import { withBasePath } from "@/lib/base-path";
 import { coords, cities, pos, nearestClinic } from "@/lib/geo";
 import { OpenStatus } from "./client-bits";
 
+const geoLabel = {
+  idle: "Find my nearest clinic",
+  locating: "Locating…",
+  failed: "Location unavailable, pick a clinic",
+};
+
 export function ClinicMap() {
   const [active, setActive] = useState("gilbert");
-  const [locating, setLocating] = useState(false);
+  const [geo, setGeo] = useState<keyof typeof geoLabel>("idle");
   const loc = locations.find((l) => l.slug === active)!;
 
   const findNearest = () => {
-    setLocating(true);
+    if (!("geolocation" in navigator)) return setGeo("failed");
+    setGeo("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
         setActive(nearestClinic(c.latitude, c.longitude));
-        setLocating(false);
+        setGeo("idle");
       },
-      () => setLocating(false),
+      () => setGeo("failed"),
       { timeout: 10000 },
     );
   };
@@ -77,10 +84,10 @@ export function ClinicMap() {
         <button
           type="button"
           onClick={findNearest}
-          disabled={locating}
+          disabled={geo === "locating"}
           className="absolute bottom-3 left-3 inline-flex h-10 items-center gap-2 rounded-full bg-white pr-4 pl-3 text-[13.5px] font-medium shadow-[0_10px_30px_-14px_rgba(12,12,13,0.45)] hover:text-red disabled:opacity-60 sm:top-5 sm:bottom-auto sm:left-5 sm:h-11"
         >
-          <LocateFixed className="size-4 text-red" /> {locating ? "Locating…" : "Find my nearest clinic"}
+          <LocateFixed className="size-4 text-red" /> {geoLabel[geo]}
         </button>
       </div>
 
@@ -93,13 +100,13 @@ export function ClinicMap() {
         <div className="mt-5 grid grid-cols-2 gap-2">
           <a
             href={`tel:${loc.phone.tel}`}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-ink/12 text-[14px] font-medium hover:border-ink/30"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-ink/12 text-[14px] font-medium hover:border-ink/30"
           >
             <Phone className="size-3.5" /> {loc.phone.label}
           </a>
           <Link
             href={`/book?location=${loc.slug}`}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-red text-[14px] font-medium text-white hover:bg-red-deep"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-red text-[14px] font-medium text-white hover:bg-red-deep"
           >
             Book here
           </Link>

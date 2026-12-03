@@ -8,6 +8,8 @@ import { Button, JsonLd, SectionHeading } from "@/components/ui";
 import { conditions, getCondition } from "@/lib/conditions";
 import { getService } from "@/lib/services";
 import { site } from "@/lib/site";
+import { detailMetadata } from "@/lib/seo";
+import { conditionSchema } from "@/lib/schema";
 
 // Every slug is prerendered at build time; the whole page is URL-specific, so there's no shared shell to stream.
 export const instant = false;
@@ -19,12 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/conditions/[slug]">): Promise<Metadata> {
   const c = getCondition((await params).slug);
   if (!c) return {};
-  return {
-    title: c.title,
-    description: c.metaDescription,
-    alternates: { canonical: `/conditions/${c.slug}` },
-    openGraph: { title: c.title, description: c.metaDescription },
-  };
+  return detailMetadata(`/conditions/${c.slug}`, c.title, c.metaDescription);
 }
 
 export default async function ConditionPage({ params }: PageProps<"/conditions/[slug]">) {
@@ -113,16 +110,7 @@ export default async function ConditionPage({ params }: PageProps<"/conditions/[
         <JsonLd data={faqSchema(c.faqs)} />
       </section>
 
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "MedicalWebPage",
-          name: c.title,
-          url: `${site.url}/conditions/${c.slug}`,
-          about: { "@type": "MedicalCondition", name: c.name, signOrSymptom: c.symptoms.map((s) => ({ "@type": "MedicalSignOrSymptom", name: s })) },
-          publisher: { "@id": `${site.url}/#org` },
-        }}
-      />
+      <JsonLd data={conditionSchema(c)} />
     </>
   );
 }
