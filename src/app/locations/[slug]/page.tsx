@@ -67,7 +67,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
             { name: l.name, href: `/locations/${l.slug}` },
           ]}
         />
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <p className="eyebrow mb-5" data-reveal>
               AFC {l.name} · {l.region}

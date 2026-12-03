@@ -77,7 +77,7 @@ export function PageHero({
   return (
     <section className="container-x pt-[calc(var(--header-h)+2rem)] pb-14 lg:pt-[calc(var(--header-h)+4rem)] lg:pb-24">
       <Breadcrumbs items={crumbs} />
-      <div className={clsx("grid gap-10", image && "lg:grid-cols-12 lg:items-end")}>
+      <div className={clsx("grid gap-10", image && "lg:grid-cols-12 lg:items-center")}>
         <div className={clsx(image && "lg:col-span-7")}>
           {eyebrow && (
             <p className="eyebrow mb-5" data-reveal>
@@ -101,7 +101,7 @@ export function PageHero({
         {image && (
           <div className="lg:col-span-5">
             <div className="stage p-2">
-              <div data-clip="load" className="relative aspect-[4/5] overflow-hidden rounded-[1.35rem] bg-sand sm:aspect-[16/11] lg:aspect-[4/5]">
+              <div data-clip="load" className="relative aspect-[4/5] overflow-hidden rounded-[1.35rem] bg-sand sm:aspect-[16/11] lg:aspect-[1/1]">
                 <Image src={image} alt={imageAlt ?? ""} fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
               </div>
             </div>
