@@ -9,7 +9,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const MOTION_SELECTOR =
-  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-parallax],[data-scrub-words],[data-count],[data-hscroll]";
+  "[data-reveal],[data-reveal-stagger],[data-split],[data-draw],[data-hero],[data-clip],[data-parallax],[data-scrub-words],[data-count]";
 
 /** React tags every DOM node it has hydrated with a `__reactFiber$…` key. */
 const isHydrated = (el: Element) =>
@@ -24,7 +24,6 @@ const isHydrated = (el: Element) =>
  *  data-parallax="0.15"       scrubbed vertical drift (fraction of element height)
  *  data-scrub-words           words brighten one by one as you scroll through
  *  data-count="35"            number counts up
- *  data-hscroll               desktop: pin section and scroll [data-hscroll-track] sideways, filling [data-hscroll-fill]
  */
 export function MotionScope({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -53,13 +52,9 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
           {
             motion: "(prefers-reduced-motion: no-preference)",
             reduce: "(prefers-reduced-motion: reduce)",
-            desktop: "(min-width: 1024px)",
           },
           (ctx) => {
-            const { motion, desktop } = ctx.conditions as Record<
-              string,
-              boolean
-            >;
+            const { motion } = ctx.conditions as Record<string, boolean>;
 
             if (!motion) {
               gsap.set(q("[data-reveal], [data-reveal-stagger] > *"), {
@@ -114,7 +109,7 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
 
           // Line art: trace each stroke in.
           (q("[data-draw]") as unknown as SVGSVGElement[]).forEach((svg) => {
-            const shapes = Array.from(svg.querySelectorAll<SVGGeometryElement>("path, line, circle, rect, polyline"));
+            const shapes = Array.from(svg.querySelectorAll<SVGGeometryElement>(":is(path, line, circle, rect, polyline):not([data-loop], [data-loop] *)"));
             shapes.forEach((sh) => {
               const len = Math.ceil(sh.getTotalLength?.() ?? 0);
               if (len) gsap.set(sh, { strokeDasharray: len, strokeDashoffset: len });
@@ -228,31 +223,6 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
                 },
               });
             });
-
-            if (desktop) {
-              q("[data-hscroll]").forEach((section: HTMLElement) => {
-                const track = section.querySelector<HTMLElement>(
-                  "[data-hscroll-track]",
-                );
-                if (!track) return;
-                const distance = () => track.scrollWidth - section.clientWidth;
-                const tl = gsap.timeline({
-                  defaults: { ease: "none" },
-                  scrollTrigger: {
-                    trigger: section,
-                    start: "top top",
-                    end: () => `+=${distance() * 1.3}`,
-                    pin: true,
-                    scrub: 1.2,
-                    invalidateOnRefresh: true,
-                  },
-                });
-                tl.to(track, { x: () => -distance(), duration: 1, ease: "power1.inOut" }, 0.1);
-                const fill = section.querySelector("[data-hscroll-fill]");
-                if (fill) tl.fromTo(fill, { scaleX: 0.08 }, { scaleX: 1, duration: 1, ease: "power1.inOut" }, 0.1);
-                tl.to({}, { duration: 0.15 });
-              });
-            }
           },
         );
       });

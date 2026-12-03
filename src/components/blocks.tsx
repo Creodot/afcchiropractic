@@ -5,7 +5,6 @@ import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, JsonLd } from "./ui";
 import { Contours } from "./Contours";
-import { ClinicMap } from "./ClinicMap";
 import { site } from "@/lib/site";
 import type { Faq } from "@/lib/services";
 
@@ -173,24 +172,5 @@ export function SectionLine({ title, sub, link }: { title: string; sub: string; 
         {link.label} <ArrowRight className="size-3.5" />
       </Link>
     </div>
-  );
-}
-
-export function NearbyClinics({
-  title = "Nine clinics.",
-  sub = "One around the corner.",
-  link,
-}: {
-  title?: string;
-  sub?: string;
-  link: { href: string; label: string };
-}) {
-  return (
-    <section className="container-x py-14 lg:py-24">
-      <SectionLine title={title} sub={sub} link={link} />
-      <div data-reveal className="mt-8 lg:mt-10">
-        <ClinicMap />
-      </div>
-    </section>
   );
 }

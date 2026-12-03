@@ -3,14 +3,15 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Phone } from "lucide-react";
 import { JsonLd } from "@/components/ui";
-import { FaqList, faqSchema, NearbyClinics, SectionLine } from "@/components/blocks";
+import { FaqList, faqSchema, SectionLine } from "@/components/blocks";
 import { PainExplorer } from "@/components/PainExplorer";
 import { Carousel } from "@/components/Carousel";
 import { HeroSearch } from "@/components/HeroSearch";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
 import { team } from "@/lib/team";
-import { firstVisit, homeFaqs, site } from "@/lib/site";
+import { homeFaqs, site } from "@/lib/site";
+import { FirstVisitSteps } from "@/components/FirstVisitSteps";
 import { locations } from "@/lib/locations";
 import { withBasePath } from "@/lib/base-path";
 
@@ -33,7 +34,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Accepted />
       <Numbers />
       <Services />
 
@@ -44,19 +44,6 @@ export default function Home() {
       </section>
 
       <FirstVisit />
-
-      <Chapter
-        n={3}
-        label="One team"
-        title="Three disciplines."
-        sub="One plan that talks to itself."
-        body="Your providers review your case together, so treatment works as a whole, not three appointments that never talk to each other."
-        link={{ href: "/team", label: "Meet the team" }}
-      >
-        <TeamStage />
-      </Chapter>
-
-      <NearbyClinics link={{ href: "/locations", label: "All locations" }} />
 
       <section className="container-x py-20 lg:py-28">
         <div className="hairline grid gap-10 pt-10 lg:grid-cols-12 lg:pt-14">
@@ -98,7 +85,7 @@ function Hero() {
   const faces = team.filter((_, i) => i % 4 === 0).slice(0, 4);
   return (
     <section className="relative flex flex-col bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+4.5rem)] lg:pb-12">
-      <div className="container-x flex flex-1 flex-col items-center text-center">
+      <div className="container-x flex flex-col items-center text-center">
         <h1
           data-hero
           aria-label="Where does it hurt?"
@@ -111,15 +98,17 @@ function Hero() {
         <p data-reveal data-delay="0.3" className="mt-6 max-w-[540px] text-[17px] leading-relaxed text-ink-soft lg:text-[19px]">
           Tell us, and we’ll match you with a chiropractor and medical provider at the clinic nearest you.
         </p>
-        <div data-reveal data-delay="0.4" className="mt-9 flex w-full justify-center">
+        <div data-reveal data-delay="0.4" className="relative z-10 mt-9 flex w-full justify-center">
           <HeroSearch />
         </div>
       </div>
 
+      <InsurerMarquee />
+
       <div
         data-reveal
         data-delay="0.55"
-        className="container-x mt-14 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10"
+        className="container-x mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10"
       >
         <div className="flex items-center gap-3.5">
           <div className="flex">
@@ -152,26 +141,36 @@ function Hero() {
   );
 }
 
-function Accepted() {
+function InsurerMarquee() {
   return (
-    <section className="container-x py-14 text-center lg:hidden">
-      <p data-reveal className="text-[13px] text-muted">
-        Accepted at every AFC clinic
-      </p>
-      <ul data-reveal-stagger className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3 lg:gap-x-12">
-        {insurers.map((insurer) => (
-          <li key={insurer.name} className="flex h-10 w-32 items-center justify-center lg:w-36">
-            {insurer.logo ? (
-              <span className={clsx("relative w-full", insurer.h)}>
-                <Image src={withBasePath(`/insurers/${insurer.logo}.svg`)} alt={insurer.name} fill unoptimized className="object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" />
-              </span>
-            ) : (
-              <span className="text-lg font-semibold tracking-[-0.02em] text-ink/40">{insurer.name}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div data-reveal data-delay="0.5" className="mt-16 lg:mt-auto lg:pt-10">
+      <p className="text-center text-[13px] text-muted">Most insurance accepted</p>
+      <div className="mt-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+        <div className="marquee-track flex w-max hover:[animation-play-state:paused]">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
+              {insurers.map((insurer) => (
+                <li key={insurer.name} className="flex h-10 w-40 shrink-0 items-center justify-center px-5">
+                  {insurer.logo ? (
+                    <span className={clsx("relative w-full", insurer.h)}>
+                      <Image
+                        src={withBasePath(`/insurers/${insurer.logo}.svg`)}
+                        alt={copy === 0 ? insurer.name : ""}
+                        fill
+                        unoptimized
+                        className="object-contain opacity-55 grayscale"
+                      />
+                    </span>
+                  ) : (
+                    <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] text-ink/40">{insurer.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -230,7 +229,7 @@ function Services() {
             <span className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-muted">{s.summary}</span>
             <LineArt
               motif={serviceMotif[s.slug] ?? "orbit"}
-              className="my-auto h-32 w-full transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105"
+              className="my-auto h-40 w-full transition-transform duration-700 sm:h-44 ease-[var(--ease-out-expo)] group-hover:scale-105"
             />
             <span className="inline-flex items-center gap-1 text-[14px] text-ink-soft group-hover:text-red">
               Learn more <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -244,136 +243,16 @@ function Services() {
 
 /* ───────────────────────── Chapters ───────────────────────── */
 
-function Chapter({
-  n,
-  label,
-  title,
-  sub,
-  body,
-  link,
-  children,
-}: {
-  n: number;
-  label: string;
-  title: string;
-  sub: string;
-  body: string;
-  link: { href: string; label: string };
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="container-x py-14 lg:py-24">
-      <div className="hairline grid gap-6 pt-8 lg:grid-cols-12 lg:pt-12">
-        <p data-reveal className="flex items-baseline gap-3 text-xl tracking-[-0.02em] lg:col-span-6 lg:text-2xl">
-          <span className="font-mono text-sm text-faint">{String(n).padStart(2, "0")}</span>
-          {label}
-        </p>
-        <div className="lg:col-span-6">
-          <h2 data-split className="display text-[1.9rem] lg:text-[2.6rem]">
-            {title} <em className="block">{sub}</em>
-          </h2>
-          <p data-reveal className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink-soft">
-            {body}
-          </p>
-          <Link
-            data-reveal
-            href={link.href}
-            className="mt-6 inline-flex items-center gap-1 text-[14px] font-medium text-ink hover:text-red"
-          >
-            {link.label} <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-      </div>
-      <div data-reveal className="stage mt-10 lg:mt-14">
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function FirstVisit() {
   return (
-    <section data-hscroll className="overflow-hidden py-14 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:py-0 lg:pt-[var(--header-h)]">
-      <div className="container-x">
-        <SectionLine
-          title="No guesswork."
-          sub="Just answers, and a plan you understand."
-          link={{ href: "/book", label: "Book your first visit" }}
-        />
-      </div>
-      <div className="mt-8 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:mt-12 lg:overflow-visible">
-        <div
-          data-hscroll-track
-          className="w-max px-5 md:px-8 lg:px-[max(2rem,calc((100vw-1440px)/2+2rem))] xl:px-[max(3rem,calc((100vw-1440px)/2+3rem))]"
-        >
-          <ol className="relative flex gap-5 lg:gap-7">
-            <span aria-hidden className="absolute top-[7px] right-0 left-[7px] h-0.5 bg-line" />
-            <span aria-hidden data-hscroll-fill className="absolute top-[7px] right-0 left-[7px] hidden h-0.5 origin-left bg-red lg:block" />
-            {firstVisit.map((step, i) => (
-              <li key={step.title} className="relative w-[78vw] max-w-[340px] shrink-0 snap-start lg:w-[380px] lg:max-w-none">
-                <span
-                  aria-hidden
-                  className={clsx("block size-4 rounded-full border-2", i === 0 ? "border-red bg-red" : "border-ink/20 bg-white")}
-                />
-                <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-[20px] bg-sand">
-                  <Image src={step.image} alt="" fill sizes="(min-width:1024px) 380px, 78vw" className="object-cover" />
-                </div>
-                <p className="mt-5 font-mono text-[12px] text-red">STEP {String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-1.5 text-[1.375rem] font-medium tracking-[-0.02em]">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+    <section className="container-x py-14 lg:py-24">
+      <SectionLine
+        title="No guesswork."
+        sub="Just answers, and a plan you understand."
+        link={{ href: "/book", label: "Book your first visit" }}
+      />
+      <FirstVisitSteps />
     </section>
   );
 }
 
-function TeamStage() {
-  const chiros = team.filter((m) => m.role === "Chiropractor").slice(0, 4);
-  const pas = team.filter((m) => m.role === "Physician Assistant").slice(0, 4);
-  const cols = [
-    {
-      motif: "spine" as const,
-      title: "Chiropractors",
-      body: "Doctors of Chiropractic who examine, adjust and track how your spine and joints are really moving.",
-      faces: chiros,
-    },
-    {
-      motif: "cross" as const,
-      title: "Medical providers",
-      body: "Physician assistants, supervised by MDs and DOs, for medical evaluation, trigger point injections and allergy testing.",
-      faces: pas,
-    },
-    {
-      motif: "orbit" as const,
-      title: "Rehab & wellness",
-      body: "Rehab techs and massage therapists who rebuild strength and mobility so results actually last.",
-      photos: ["/photos/rehab-bike.jpg", "/photos/rehab-stretch.jpg", "/photos/rehab-exercise.jpg"],
-    },
-  ];
-  return (
-    <div className="grid divide-y divide-line bg-white/60 md:grid-cols-3 md:divide-x md:divide-y-0">
-      {cols.map((c) => (
-        <div key={c.title} className="flex flex-col p-6 lg:p-10">
-          <LineArt motif={c.motif} className="h-28 w-full lg:h-36" />
-          <h3 className="mt-6 text-xl font-medium tracking-[-0.02em] lg:text-2xl">{c.title}</h3>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted">{c.body}</p>
-          <div className="mt-6 flex -space-x-2.5 pt-2">
-            {c.faces?.map((m) => (
-              <span key={m.name} className="relative size-10 overflow-hidden rounded-full border-2 border-white bg-sand">
-                <Image src={m.image} alt={`${m.name}, ${m.credentials}`} fill sizes="40px" className="object-cover object-top" />
-              </span>
-            ))}
-            {c.photos?.map((src) => (
-              <span key={src} className="relative size-10 overflow-hidden rounded-full border-2 border-white bg-sand">
-                <Image src={src} alt="" fill sizes="40px" className="object-cover" />
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
