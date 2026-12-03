@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import { gsap } from "gsap";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronUp, CornerDownLeft, Loader2, Lock, Phone } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { locations } from "@/lib/locations";
 import { site } from "@/lib/site";
 
@@ -107,7 +107,6 @@ export function BookingForm() {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [error, setError] = useState("");
-  const [flash, setFlash] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const panel = useRef<HTMLDivElement>(null);
   const advanceTimer = useRef(0);
@@ -155,7 +154,6 @@ export function BookingForm() {
     setDir(to > index ? 1 : -1);
     setIndex(Math.max(0, Math.min(to, steps.length - 1)));
     setError("");
-    setFlash("");
   };
 
   const next = () => {
@@ -167,14 +165,12 @@ export function BookingForm() {
 
   const choose = <K extends ChoiceKey>(key: K, value: Answers[K], advance = true) => {
     set(key, value);
-    setFlash(value);
     if (!advance) return;
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
-      setFlash("");
       setDir(1);
       setIndex((i) => i + 1);
-    }, 420);
+    }, 250);
   };
 
   async function submit() {
@@ -241,27 +237,21 @@ export function BookingForm() {
   if (status === "done") {
     return (
       <div ref={panel} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16" role="status">
-        <span className="grid size-14 place-items-center rounded-full bg-red text-white">
-          <Check className="size-6" />
-        </span>
-        <h2 className="display mt-8 text-4xl lg:text-6xl">
-          You’re on the list{first ? `, ${first}` : ""}. <em>Talk soon.</em>
-        </h2>
-        <p className="mt-5 max-w-md text-lg text-ink-soft">
-          Our {loc?.name} team will call you shortly to confirm your appointment and verify your benefits. Need us sooner?
+        <h2 className="text-[1.75rem] font-medium tracking-[-0.03em] sm:text-[2.25rem]">Thanks{first ? `, ${first}` : ""}. We got your request.</h2>
+        <p className="mt-4 max-w-md text-lg text-ink-soft">
+          Our {loc?.name} team will call you to confirm your appointment and check your insurance. Want to talk now?
         </p>
         <a
           href={`tel:${loc?.phone.tel ?? site.phones.newPatients.tel}`}
-          className="mt-8 inline-flex h-12 items-center gap-2 self-start rounded-full bg-red px-6 font-medium text-white"
+          className="mt-8 inline-flex h-12 items-center self-start rounded-lg bg-red px-6 font-medium text-white hover:bg-red-deep"
         >
-          <Phone className="size-4" /> Call {loc?.phone.label ?? site.phones.newPatients.label}
+          Call {loc?.phone.label ?? site.phones.newPatients.label}
         </a>
       </div>
     );
   }
 
-  const num = index + 1;
-  let submitLabel = "OK";
+  let submitLabel = "Continue";
   if (step === "review") submitLabel = "Request appointment";
   else if (step === "insuranceCompany" && !a.insuranceCompany) submitLabel = "Skip";
 
@@ -290,10 +280,10 @@ export function BookingForm() {
         className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 pt-12 pb-32 sm:pt-16"
         aria-live="polite"
       >
-        <Question num={num}>
+        <Question>
           {step === "location" && "Which clinic works best for you?"}
           {step === "reason" && "What brings you in?"}
-          {step === "firstName" && "First things first — what’s your first name?"}
+          {step === "firstName" && "What’s your first name?"}
           {step === "lastName" && <>And your last name, {first}?</>}
           {step === "phone" && <>What’s the best number to reach you, {first}?</>}
           {step === "email" && "And your email?"}
@@ -301,22 +291,20 @@ export function BookingForm() {
           {step === "contactTime" && "When’s the best time for us to call?"}
           {step === "insured" && "Do you have health insurance?"}
           {step === "insuranceCompany" && "Which insurance company?"}
-          {step === "review" && <>Almost done{first ? `, ${first}` : ""}. Look right?</>}
+          {step === "review" && "Check your details"}
         </Question>
 
-        {step === "reason" && <Hint>Just a general reason — please don’t share medical details here.</Hint>}
+        {step === "reason" && <Hint>A general reason is enough. Please don’t share medical details here.</Hint>}
         {step === "phone" && <Hint>We’ll call to confirm your visit and verify your benefits.</Hint>}
-        {step === "insuranceCompany" && <Hint>Optional — we’ll verify your coverage before your first visit.</Hint>}
+        {step === "insuranceCompany" && <Hint>Optional. We’ll check your coverage before your first visit.</Hint>}
 
         <div className="mt-8">
           {step === "location" && (
             <Choices wide>
-              {locations.map((l, i) => (
+              {locations.map((l) => (
                 <Choice
                   key={l.slug}
-                  letter={LETTERS[i]}
                   selected={a.location === l.slug}
-                  flashing={flash === l.slug}
                   onClick={() => choose("location", l.slug)}
                   sub={`${l.street}, ${l.locality}`}
                 >
@@ -328,8 +316,8 @@ export function BookingForm() {
 
           {step === "reason" && (
             <Choices>
-              {reasons.map((r, i) => (
-                <Choice key={r} letter={LETTERS[i]} selected={a.reason === r} flashing={flash === r} onClick={() => choose("reason", r)}>
+              {reasons.map((r) => (
+                <Choice key={r} selected={a.reason === r} onClick={() => choose("reason", r)}>
                   {r}
                 </Choice>
               ))}
@@ -342,7 +330,6 @@ export function BookingForm() {
               value={a.firstName}
               onChange={(v) => set("firstName", v)}
               autoComplete="given-name"
-              placeholder="Type your answer here…"
             />
           )}
           {step === "lastName" && (
@@ -351,7 +338,6 @@ export function BookingForm() {
               value={a.lastName}
               onChange={(v) => set("lastName", v)}
               autoComplete="family-name"
-              placeholder="Type your answer here…"
             />
           )}
           {step === "phone" && (
@@ -388,20 +374,14 @@ export function BookingForm() {
           {step === "when" && (
             <>
               <Choices>
-                {whenOptions.map((w, i) => (
-                  <Choice
-                    key={w}
-                    letter={LETTERS[i]}
-                    selected={a.when === w}
-                    flashing={flash === w}
-                    onClick={() => choose("when", w, w !== pickDate)}
-                  >
+                {whenOptions.map((w) => (
+                  <Choice key={w} selected={a.when === w} onClick={() => choose("when", w, w !== pickDate)}>
                     {w}
                   </Choice>
                 ))}
               </Choices>
               {a.when === pickDate && (
-                <label className="mt-5 block max-w-sm sm:pl-9">
+                <label className="mt-5 block max-w-sm">
                   <span className="sr-only">Preferred visit date</span>
                   <input
                     type="date"
@@ -417,14 +397,8 @@ export function BookingForm() {
 
           {step === "contactTime" && (
             <Choices>
-              {callTimes.map((t, i) => (
-                <Choice
-                  key={t}
-                  letter={LETTERS[i]}
-                  selected={a.contactTime === t}
-                  flashing={flash === t}
-                  onClick={() => choose("contactTime", t)}
-                >
+              {callTimes.map((t) => (
+                <Choice key={t} selected={a.contactTime === t} onClick={() => choose("contactTime", t)}>
                   {t}
                 </Choice>
               ))}
@@ -433,8 +407,8 @@ export function BookingForm() {
 
           {step === "insured" && (
             <Choices>
-              {(["yes", "no"] as const).map((v, i) => (
-                <Choice key={v} letter={LETTERS[i]} selected={a.insured === v} flashing={flash === v} onClick={() => choose("insured", v)}>
+              {(["yes", "no"] as const).map((v) => (
+                <Choice key={v} selected={a.insured === v} onClick={() => choose("insured", v)}>
                   {v === "yes" ? "Yes" : "No"}
                 </Choice>
               ))}
@@ -442,8 +416,8 @@ export function BookingForm() {
           )}
 
           {step === "review" && (
-            <div className="space-y-5 sm:pl-9">
-              <dl className="divide-y divide-line rounded-2xl border border-line bg-white">
+            <div className="space-y-5">
+              <dl className="divide-y divide-line border-y border-line">
                 {(
                   [
                     ["Clinic", loc?.name, "location"],
@@ -456,10 +430,10 @@ export function BookingForm() {
                     ["Insurance", a.insured === "yes" ? a.insuranceCompany || "Yes" : "No", "insured"],
                   ] satisfies [string, string | undefined, StepId][]
                 ).map(([label, value, edit]) => (
-                  <div key={label} className="flex items-center gap-4 px-4 py-2.5 text-[15px]">
+                  <div key={label} className="flex items-center gap-4 py-3 text-[15px]">
                     <dt className="w-24 shrink-0 text-muted">{label}</dt>
                     <dd className="min-w-0 flex-1 truncate">{value}</dd>
-                    <button type="button" onClick={() => go(steps.indexOf(edit))} className="text-[13px] text-muted hover:text-red">
+                    <button type="button" onClick={() => go(steps.indexOf(edit))} className="text-[14px] text-muted underline hover:text-ink">
                       Edit
                     </button>
                   </div>
@@ -475,9 +449,8 @@ export function BookingForm() {
                 I agree to receive text messages from AFC Chiropractic about scheduling at the number above. Reply STOP to opt out, HELP for
                 help. Message and data rates may apply. Frequency varies.
               </label>
-              <p className="flex items-start gap-2 rounded-2xl bg-bone-2 p-4 text-[13px] text-ink-soft">
-                <Lock className="mt-0.5 size-3.5 shrink-0" /> For scheduling only — please don’t include symptoms or insurance ID numbers.
-                Our team will call to confirm and discuss your care privately. For emergencies, call 911.
+              <p className="text-[13px] leading-relaxed text-muted">
+                This form is for scheduling only. Please don’t include symptoms or insurance ID numbers. For emergencies, call 911.
               </p>
               {status === "error" && (
                 <p role="alert" className="text-sm text-red">
@@ -488,101 +461,58 @@ export function BookingForm() {
           )}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-4 sm:pl-9">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           {error ? (
-            <p role="alert" className="inline-flex items-center gap-2 rounded-lg bg-red/10 px-3 py-2 text-[14px] text-red">
-              <AlertTriangle className="size-4" /> {error}
+            <p role="alert" className="text-[15px] text-red">
+              {error}
             </p>
           ) : (
-            <>
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className={clsx(
-                  "inline-flex h-12 items-center gap-2 rounded-xl px-5 text-[16px] font-medium text-white transition-colors disabled:opacity-60",
-                  step === "review" ? "bg-red hover:bg-red-deep" : "bg-ink hover:bg-ink-2",
-                )}
-              >
-                {status === "sending" && <Loader2 className="size-4 animate-spin" />}
-                {submitLabel}
-                {step === "review" ? <ArrowRight className="size-4" /> : <Check className="size-4" />}
-              </button>
-              <span className="hidden items-center gap-1 text-[13px] text-muted sm:inline-flex">
-                press <strong className="font-medium text-ink-soft">Enter</strong> <CornerDownLeft className="size-3.5" />
-              </span>
-            </>
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="inline-flex h-12 items-center gap-2 rounded-lg bg-red px-6 text-[16px] font-medium text-white transition-colors hover:bg-red-deep disabled:opacity-60"
+            >
+              {status === "sending" && <Loader2 className="size-4 animate-spin" />}
+              {submitLabel}
+            </button>
           )}
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 bg-white/85 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
-        <span className="text-[13px] text-muted">
-          Prefer to talk?{" "}
-          <a href={`tel:${site.phones.newPatients.tel}`} className="font-medium text-ink hover:text-red">
-            {site.phones.newPatients.label}
-          </a>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t border-line bg-white px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[14px]">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="text-ink-soft hover:text-ink disabled:invisible">
+          Back
+        </button>
+        <span className="text-muted">
+          {index + 1} of {steps.length}
         </span>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] text-muted">
-            {num}/{steps.length}
-          </span>
-          <div className="flex overflow-hidden rounded-xl bg-red text-white">
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              aria-label="Previous question"
-              className="grid size-10 place-items-center hover:bg-red-deep disabled:opacity-40"
-            >
-              <ChevronUp className="size-5" />
-            </button>
-            <span className="w-px bg-white/25" />
-            <button
-              type="button"
-              onClick={() => next()}
-              disabled={step === "review"}
-              aria-label="Next question"
-              className="grid size-10 place-items-center hover:bg-red-deep disabled:opacity-40"
-            >
-              <ChevronDown className="size-5" />
-            </button>
-          </div>
-        </div>
+        <a href={`tel:${site.phones.newPatients.tel}`} className="text-ink-soft hover:text-ink">
+          Call {site.phones.newPatients.label}
+        </a>
       </div>
     </form>
   );
 }
 
-function Question({ num, children }: { num: number; children: React.ReactNode }) {
-  return (
-    <h2 className="flex gap-3 text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-balance sm:text-[2.25rem] lg:text-[2.5rem]">
-      <span className="mt-[0.35em] inline-flex shrink-0 items-center gap-1 text-[0.5em] text-red">
-        {num} <ArrowRight className="size-[0.9em]" />
-      </span>
-      <span>{children}</span>
-    </h2>
-  );
+function Question({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-balance sm:text-[2.25rem]">{children}</h2>;
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="mt-2 sm:pl-9 text-[15px] text-muted sm:text-base">{children}</p>;
+  return <p className="mt-3 text-[15px] text-muted sm:text-base">{children}</p>;
 }
 
 function Choices({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
-  return <div className={clsx("grid gap-2 sm:pl-9", wide ? "sm:grid-cols-2" : "max-w-md")}>{children}</div>;
+  return <div className={clsx("grid gap-2", wide ? "sm:grid-cols-2" : "max-w-md")}>{children}</div>;
 }
 
 function Choice({
-  letter,
   selected,
-  flashing,
   onClick,
   sub,
   children,
 }: {
-  letter: string;
   selected: boolean;
-  flashing: boolean;
   onClick: () => void;
   sub?: string;
   children: React.ReactNode;
@@ -594,24 +524,12 @@ function Choice({
       aria-pressed={selected}
       onClick={onClick}
       className={clsx(
-        "group flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors",
-        selected ? "border-red bg-red/[0.07]" : "border-ink/15 bg-white hover:border-ink/35 hover:bg-bone-2",
-        flashing && "animate-[choice-flash_0.42s_ease-in-out]",
+        "flex min-h-12 flex-col justify-center rounded-lg border px-4 py-2.5 text-left transition-colors",
+        selected ? "border-ink bg-ink text-white" : "border-ink/15 bg-white hover:border-ink/40",
       )}
     >
-      <span
-        className={clsx(
-          "grid size-6 shrink-0 place-items-center rounded-md border font-mono text-[11px] transition-colors",
-          selected ? "border-red bg-red text-white" : "border-ink/20 bg-white text-ink-soft",
-        )}
-      >
-        {letter}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[16px] leading-snug">{children}</span>
-        {sub && <span className="block truncate text-[13px] text-muted">{sub}</span>}
-      </span>
-      {selected && <Check className="size-4 shrink-0 text-red" />}
+      <span className="text-[16px] leading-snug">{children}</span>
+      {sub && <span className={clsx("truncate text-[13px]", selected ? "text-white/70" : "text-muted")}>{sub}</span>}
     </button>
   );
 }
@@ -626,14 +544,14 @@ function TextAnswer({
   "value" | "onChange"
 >) {
   return (
-    <label className="block sm:pl-9">
+    <label className="block">
       <span className="sr-only">{label}</span>
       <input
         type="text"
         {...props}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border-b-2 border-ink/20 bg-transparent pb-2 text-[1.6rem] text-ink outline-none transition-colors placeholder:text-ink/25 focus:border-red sm:text-[2rem]"
+        className="w-full border-b-2 border-ink/20 bg-transparent pb-2 text-[1.6rem] text-ink outline-none transition-colors placeholder:text-ink/30 focus:border-ink sm:text-[2rem]"
       />
     </label>
   );
