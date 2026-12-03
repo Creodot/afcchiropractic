@@ -9,10 +9,8 @@ import { Carousel } from "@/components/Carousel";
 import { HeroSearch } from "@/components/HeroSearch";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
-import { team } from "@/lib/team";
 import { homeFaqs, site } from "@/lib/site";
 import { FirstVisitSteps } from "@/components/FirstVisitSteps";
-import { locations } from "@/lib/locations";
 import { withBasePath } from "@/lib/base-path";
 
 const insurers = [
@@ -82,7 +80,6 @@ function W({ children, className }: { children: React.ReactNode; className?: str
 }
 
 function Hero() {
-  const faces = team.filter((_, i) => i % 4 === 0).slice(0, 4);
   return (
     <section className="relative flex flex-col bg-gradient-to-b from-white to-bone-2 pt-[calc(var(--header-h)+3.5rem)] pb-10 lg:min-h-[100svh] lg:max-h-[1000px] lg:pt-[calc(var(--header-h)+4.5rem)] lg:pb-12">
       <div className="container-x flex flex-col items-center text-center">
@@ -104,39 +101,6 @@ function Hero() {
       </div>
 
       <InsurerMarquee />
-
-      <div
-        data-reveal
-        data-delay="0.55"
-        className="container-x mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10"
-      >
-        <div className="flex items-center gap-3.5">
-          <div className="flex">
-            {faces.map((m, i) => (
-              <span key={m.name} className={clsx("relative size-11 overflow-hidden rounded-full border-[3px] border-white bg-bone-2", i > 0 && "-ml-3")}>
-                <Image src={m.image} alt="" fill sizes="44px" className="object-cover object-top" />
-              </span>
-            ))}
-          </div>
-          <p className="text-left text-[14px] leading-snug text-ink-soft">
-            Chiropractors + medical providers
-            <br />
-            under one roof since {site.foundingYear}
-          </p>
-        </div>
-        <dl className="flex gap-8 text-left text-[14px] text-ink-soft lg:gap-10">
-          {[
-            [String(locations.length), "clinics"],
-            ["35+", "years in the Valley"],
-            ["1", "practitioner who knows you"],
-          ].map(([n, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt>{label}</dt>
-              <dd className="text-[2rem] font-medium leading-tight tracking-[-0.04em] text-ink">{n}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
     </section>
   );
 }
