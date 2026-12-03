@@ -64,7 +64,7 @@ export default function Home() {
 
 function W({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+    <span className="-mx-[0.08em] -mt-[0.1em] -mb-[0.14em] inline-block overflow-hidden px-[0.08em] pt-[0.1em] pb-[0.14em] align-bottom">
       <span data-w className={`inline-block ${className ?? ""}`}>
         {children}
       </span>
@@ -81,7 +81,7 @@ function Hero() {
             <h1
               data-hero
               aria-label="Where does it hurt?"
-              className="display text-[3.1rem] leading-[1] tracking-[-0.05em] sm:text-7xl lg:text-[5.5rem]"
+              className="display text-[3.1rem] leading-[1.04] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem]"
             >
               <span aria-hidden>
                 <W>Where</W> <W>does</W> <W>it</W> <br className="hidden lg:inline" />
