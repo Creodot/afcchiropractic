@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import clsx from "clsx";
 import { ArrowRight, Check, Phone, ShieldCheck } from "lucide-react";
 import { Button, JsonLd } from "@/components/ui";
 import { FaqList, faqSchema } from "@/components/blocks";
@@ -12,19 +13,21 @@ import { services } from "@/lib/services";
 import { team } from "@/lib/team";
 import { firstVisit, homeFaqs, site } from "@/lib/site";
 import { locations } from "@/lib/locations";
+import { withBasePath } from "@/lib/base-path";
 
 const insurers = [
-  "Aetna",
-  "Blue Cross Blue Shield",
-  "Cigna",
-  "UnitedHealthcare",
-  "Medicare",
-  "AHCCCS",
-  "Oscar",
-  "TriWest & TriCare",
-  "Devoted",
-  "HSA & FSA",
-  "CareCredit",
+  { name: "Aetna", logo: "aetna", h: "h-7" },
+  { name: "Blue Cross Blue Shield", logo: "bcbs", h: "h-9" },
+  { name: "Cigna", logo: "cigna", h: "h-10" },
+  { name: "UnitedHealthcare", logo: "unitedhealthcare", h: "h-9" },
+  { name: "Medicare", logo: "medicare", h: "h-6" },
+  { name: "AHCCCS" },
+  { name: "Oscar", logo: "oscar", h: "h-7" },
+  { name: "TRICARE", logo: "tricare", h: "h-10" },
+  { name: "TriWest" },
+  { name: "Devoted", logo: "devoted", h: "h-7" },
+  { name: "CareCredit", logo: "carecredit", h: "h-6" },
+  { name: "HSA & FSA" },
 ];
 
 export default function Home() {
@@ -182,9 +185,15 @@ function Accepted() {
         Accepted at every AFC clinic
       </p>
       <ul data-reveal-stagger className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-x-8 gap-y-3 lg:gap-x-12">
-        {insurers.map((n) => (
-          <li key={n} className="text-lg font-semibold tracking-[-0.02em] text-ink/35 lg:text-xl">
-            {n}
+        {insurers.map((insurer) => (
+          <li key={insurer.name} className="flex h-10 w-32 items-center justify-center lg:w-36">
+            {insurer.logo ? (
+              <span className={clsx("relative w-full", insurer.h)}>
+                <Image src={withBasePath(`/insurers/${insurer.logo}.svg`)} alt={insurer.name} fill unoptimized className="object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" />
+              </span>
+            ) : (
+              <span className="text-lg font-semibold tracking-[-0.02em] text-ink/40">{insurer.name}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -438,9 +447,9 @@ function CoverageStage() {
         </p>
       </div>
       <ul data-reveal-stagger className="flex flex-wrap gap-2 lg:col-span-6">
-        {insurers.map((n) => (
-          <li key={n} className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            {n}
+        {insurers.map(({ name }) => (
+          <li key={name} className="rounded-full border border-line bg-white px-4 py-2 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            {name}
           </li>
         ))}
       </ul>
