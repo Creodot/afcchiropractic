@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { ChevronRight, PanelLeft, X } from "lucide-react";
+import { ChevronRight, Menu, Phone, X } from "lucide-react";
 import { Logo } from "./ui";
 import { nav, site } from "@/lib/site";
 import { getLenis } from "./motion/SmoothScroll";
@@ -37,9 +37,23 @@ export function Header() {
     <>
       <header className="fixed inset-x-0 top-0 z-50 bg-white">
         <div className="container-x grid h-[var(--header-h)] grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-          <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home" className="justify-self-start">
-            <Logo />
-          </Link>
+          <div className="flex items-center gap-2 justify-self-start">
+            {path !== "/book" && (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                aria-label="Open menu"
+                className="-ml-2 grid size-10 place-items-center text-ink lg:hidden"
+              >
+                <Menu className="size-6" />
+              </button>
+            )}
+            <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home">
+              <Logo />
+            </Link>
+          </div>
 
           {path === "/book" ? (
             <Link href="/" aria-label="Close booking" className="grid size-10 place-items-center justify-self-end text-ink hover:text-red lg:col-start-3">
@@ -69,16 +83,13 @@ export function Header() {
                 >
                   Book an appointment <ChevronRight className="size-4" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setOpen(true)}
-                  aria-expanded={open}
-                  aria-controls="mobile-menu"
-                  aria-label="Open menu"
-                  className="-mr-2 grid size-10 place-items-center text-ink lg:hidden"
+                <a
+                  href={`tel:${site.phones.newPatients.tel}`}
+                  aria-label={`Call ${site.phones.newPatients.label}`}
+                  className="grid size-11 place-items-center rounded-full bg-red text-white transition-colors hover:bg-red-deep lg:hidden"
                 >
-                  <PanelLeft className="size-5" />
-                </button>
+                  <Phone className="size-5" />
+                </a>
               </div>
             </>
           )}
