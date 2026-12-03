@@ -382,3 +382,28 @@ body:has([data-focus-page]) footer {
     transform: translateY(-6px) scale(0.98);
   }
 }
+
+.sheet-in {
+  animation: sheet-in 0.38s var(--ease-out-expo);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.sheet-step {
+  animation: sheet-step 0.35s var(--ease-out-expo);
+}
+@keyframes sheet-step {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in,
+  .sheet-step {
+    animation: none;
+  }
+}

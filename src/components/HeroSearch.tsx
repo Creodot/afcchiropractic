@@ -1,10 +1,13 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { ArrowRight, Check, ChevronDown, MapPin } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { locations } from "@/lib/locations";
+import { nearestClinic } from "@/lib/geo";
+import { getLenis } from "./motion/SmoothScroll";
 
 const concerns = [
   "Lower back pain",
@@ -27,10 +30,10 @@ export function HeroSearch() {
   const clinicButton = useRef<HTMLButtonElement>(null);
   const [concern, setConcern] = useState("");
   const [menu, setMenu] = useState<Menu>(null);
+  const [sheet, setSheet] = useState<Menu>(null);
 
   useEffect(() => {
     if (!menu) return;
-    root.current?.querySelector("[role=listbox]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     const onDown = (e: PointerEvent) => {
       if (!(e.target instanceof Node && root.current?.contains(e.target))) setMenu(null);
     };
@@ -59,30 +62,57 @@ export function HeroSearch() {
 
   return (
     <div ref={root} className="relative w-full max-w-[860px] text-left">
+      <button
+        type="button"
+        onClick={() => setSheet("concern")}
+        className="flex h-[60px] w-full items-center gap-3 rounded-full border border-line bg-white pr-2 pl-5 text-left shadow-[0_24px_50px_-24px_rgba(12,12,13,0.35)] sm:hidden"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12px] font-medium">What hurts?</span>
+          <span className="block truncate text-[15px] text-faint">Lower back, neck, headaches…</span>
+        </span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-red text-white">
+          <Search className="size-5" />
+        </span>
+      </button>
+      {sheet && (
+        <MobileSheet
+          step={sheet}
+          concern={concern}
+          onClose={() => setSheet(null)}
+          onBack={() => setSheet("concern")}
+          onConcern={(c) => {
+            setConcern(c);
+            setSheet("clinic");
+          }}
+          onClinic={book}
+        />
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           book();
         }}
-        className="flex flex-col gap-1 rounded-[28px] border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:pl-2"
+        className="hidden items-center gap-2 rounded-full border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex"
       >
         <MenuTrigger
           label="What hurts"
           open={menu === "concern"}
           onToggle={() => setMenu(menu === "concern" ? null : "concern")}
-          className="sm:flex-[1.2]"
+          className="flex-[1.2]"
         >
           <span className={clsx("truncate pr-6 text-[15px]", concern ? "text-ink" : "text-ink-soft")}>
             {concern || "Choose what hurts"}
           </span>
         </MenuTrigger>
-        <span aria-hidden className="mx-4 h-px bg-line sm:mx-0 sm:h-9 sm:w-px" />
+        <span aria-hidden className="h-9 w-px bg-line" />
         <MenuTrigger
           ref={clinicButton}
           label="Nearest clinic"
           open={menu === "clinic"}
           onToggle={() => setMenu(menu === "clinic" ? null : "clinic")}
-          className="sm:flex-1"
+          className="flex-1"
         >
           <span className="text-[15px] text-ink-soft">Choose a clinic</span>
         </MenuTrigger>
@@ -98,10 +128,10 @@ export function HeroSearch() {
         <div
           role="listbox"
           aria-label="Common reasons"
-          className="menu-pop absolute top-full left-0 z-20 mt-3 w-full rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)] sm:w-[440px]"
+          className="menu-pop absolute top-full left-0 z-20 mt-3 w-[440px] rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
         >
           <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">Common reasons</p>
-          <div className="grid gap-0.5 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-0.5">
             {concerns.map((c) => (
               <button
                 key={c}
@@ -123,7 +153,7 @@ export function HeroSearch() {
         <div
           role="listbox"
           aria-label="Clinics"
-          className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-full overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)] sm:w-[460px]"
+          className="menu-pop absolute top-full right-0 z-20 mt-3 max-h-[min(420px,60svh)] w-[460px] overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(12,12,13,0.4)]"
         >
           <p className="px-3 pt-2 pb-1.5 text-[12px] text-muted">
             {concern ? (
@@ -179,7 +209,7 @@ function MenuTrigger({ ref, label, open, onToggle, className, children }: MenuTr
       aria-expanded={open}
       onClick={onToggle}
       className={clsx(
-        "relative flex flex-col gap-0.5 rounded-[22px] px-4 py-2.5 text-left transition-colors sm:rounded-full sm:px-6",
+        "relative flex flex-col gap-0.5 rounded-full px-6 py-2.5 text-left transition-colors",
         className,
         open ? "bg-bone-2" : "hover:bg-bone-2/60",
       )}
@@ -191,5 +221,110 @@ function MenuTrigger({ ref, label, open, onToggle, className, children }: MenuTr
         className={clsx("absolute right-5 bottom-3.5 size-4 text-muted transition-transform", open && "rotate-180")}
       />
     </button>
+  );
+}
+
+type SheetProps = {
+  step: "concern" | "clinic";
+  concern: string;
+  onClose: () => void;
+  onBack: () => void;
+  onConcern: (c: string) => void;
+  onClinic: (slug: string) => void;
+};
+
+/** Phone flow: full-screen "What hurts?" list, then a full-screen clinic list that books on tap. */
+function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: SheetProps) {
+  const [locating, setLocating] = useState(false);
+  const onKey = useEffectEvent((e: KeyboardEvent) => e.key === "Escape" && onClose());
+
+  useEffect(() => {
+    const lenis = getLenis();
+    const html = document.documentElement;
+    const handler = (e: KeyboardEvent) => onKey(e);
+    html.style.overflow = "hidden";
+    lenis?.stop();
+    window.addEventListener("keydown", handler);
+    return () => {
+      html.style.overflow = "";
+      lenis?.start();
+      window.removeEventListener("keydown", handler);
+    };
+  }, []);
+
+  const nearMe = () => {
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: c }) => onClinic(nearestClinic(c.latitude, c.longitude)),
+      () => setLocating(false),
+      { timeout: 10000 },
+    );
+  };
+
+  const first = step === "concern";
+  const title = first ? "What hurts?" : "Nearest clinic";
+  const row = "flex w-full items-center gap-4 border-b border-line py-4 text-left active:bg-bone-2";
+
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in fixed inset-0 z-[60] flex flex-col bg-white sm:hidden">
+      <header className="grid h-14 shrink-0 grid-cols-[44px_1fr_44px] items-center border-b border-line px-2">
+        <button
+          type="button"
+          onClick={first ? onClose : onBack}
+          aria-label={first ? "Close" : "Back"}
+          className="grid size-11 place-items-center text-ink"
+        >
+          {first ? <X className="size-5" /> : <ChevronLeft className="size-6" />}
+        </button>
+        <h2 className="text-center text-[16px] font-medium">{title}</h2>
+        <span className="text-center font-mono text-[11px] text-muted">{first ? "1/2" : "2/2"}</span>
+      </header>
+
+      <div key={step} className="sheet-step min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+        {first ? (
+          <ul>
+            {concerns.map((c) => (
+              <li key={c}>
+                <button type="button" onClick={() => onConcern(c)} className={row}>
+                  <span className={clsx("flex-1 text-[17px]", concern === c ? "font-medium text-ink" : "text-ink-soft")}>{c}</span>
+                  {concern === c ? <Check className="size-5 text-red" /> : <ChevronRight className="size-5 text-faint" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <>
+            <p className="pt-4 pb-1 text-[13px] text-muted">
+              For <span className="text-ink">{concern.toLowerCase()}</span>. Pick a clinic and we’ll open your booking.
+            </p>
+            <button type="button" onClick={nearMe} disabled={locating} className={clsx(row, "disabled:opacity-60")}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-red/10 text-red">
+                <LocateFixed className="size-5" />
+              </span>
+              <span className="flex-1 text-[17px] font-medium text-red">{locating ? "Finding your nearest clinic…" : "Use my location"}</span>
+            </button>
+            <ul>
+              {locations.map((l) => (
+                <li key={l.slug}>
+                  <button type="button" onClick={() => onClinic(l.slug)} className={row}>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bone-2 text-muted">
+                      <MapPin className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-medium text-ink">{l.name}</span>
+                      <span className="block truncate text-[13.5px] text-muted">
+                        {l.street}, {l.locality}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-faint" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }

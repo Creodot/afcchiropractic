@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { ArrowUpRight, LocateFixed, Phone } from "lucide-react";
 import { locations, mapsUrl } from "@/lib/locations";
 import { withBasePath } from "@/lib/base-path";
-import { coords, cities, pos, distance } from "@/lib/geo";
+import { coords, cities, pos, nearestClinic } from "@/lib/geo";
 import { OpenStatus } from "./client-bits";
 
 export function ClinicMap() {
@@ -19,9 +19,7 @@ export function ClinicMap() {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
-        const me: [number, number] = [c.latitude, c.longitude];
-        const nearest = locations.reduce((a, b) => (distance(me, coords[a.slug]) <= distance(me, coords[b.slug]) ? a : b));
-        setActive(nearest.slug);
+        setActive(nearestClinic(c.latitude, c.longitude));
         setLocating(false);
       },
       () => setLocating(false),
