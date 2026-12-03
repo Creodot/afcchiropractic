@@ -916,20 +916,3 @@ export const conditions: Condition[] = [
 ];
 
 export const getCondition = (slug: string) => conditions.find((c) => c.slug === slug);
-
-/** Old condition pages that were added to the new site later (each also matches its entry's `oldPath`). */
-export const legacyConditionRedirects: Record<string, string> = {
-  "/ankle-pain.html": "/conditions/ankle-pain",
-  "/elbow-pain.html": "/conditions/elbow-pain",
-  "/foot-pain.html": "/conditions/foot-pain",
-  "/hand--wrist-pain.html": "/conditions/hand-wrist-pain",
-  "/leg-pain.html": "/conditions/leg-pain",
-  "/tmj.html": "/conditions/tmj",
-  "/arthritis-pain.html": "/conditions/arthritis",
-  "/bursitis.html": "/conditions/bursitis",
-  "/fibromyalgia.html": "/conditions/fibromyalgia",
-  "/chronic-pain--injuries.html": "/conditions/chronic-pain",
-  "/sleep-disorders.html": "/conditions/sleep-disorders",
-  "/allergies.html": "/conditions/allergies",
-  "/high-blood-pressure.html": "/conditions/high-blood-pressure",
-};

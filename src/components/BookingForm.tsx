@@ -216,7 +216,12 @@ export function BookingForm() {
 
   const next = () => {
     const msg = check(step, a);
-    if (msg) return setError(msg);
+    if (msg) {
+      setError(msg);
+      // Put the cursor back in the field that needs fixing (choice steps keep focus where it is).
+      panel.current?.querySelector<HTMLElement>("input[type=text], input[type=tel], input[type=email]")?.focus();
+      return;
+    }
     if (step !== "review") return go(after(a));
     // Re-check every answer before sending; jump to the first one that's missing or invalid.
     const invalid = stepsFor(a, []).find((id) => check(id, a));
@@ -578,19 +583,19 @@ export function BookingForm() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          {error ? (
+          {/* The button stays mounted beside the error so keyboard focus isn't dropped. */}
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="inline-flex h-12 items-center gap-2 rounded-lg bg-red px-6 text-[16px] font-medium text-white transition-colors hover:bg-red-deep disabled:opacity-60"
+          >
+            {status === "sending" && <Loader2 className="size-4 animate-spin" />}
+            {submitLabel}
+          </button>
+          {error && (
             <p role="alert" className="text-[15px] text-red">
               {error}
             </p>
-          ) : (
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="inline-flex h-12 items-center gap-2 rounded-lg bg-red px-6 text-[16px] font-medium text-white transition-colors hover:bg-red-deep disabled:opacity-60"
-            >
-              {status === "sending" && <Loader2 className="size-4 animate-spin" />}
-              {submitLabel}
-            </button>
           )}
         </div>
       </div>

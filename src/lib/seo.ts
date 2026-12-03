@@ -27,6 +27,7 @@ export const ogImage = {
  * @param title Page title without the brand; the layout template appends it. Pass `absoluteTitle` to opt out.
  * @param path  Root-relative canonical path, e.g. "/locations/mesa".
  * @param ownImage The route has its own opengraph-image file; listing the default would override it.
+ * @param publishedTime Marks the page as an article (blog posts), with its ISO publish date.
  */
 export function pageMetadata({
   title,
@@ -34,12 +35,14 @@ export function pageMetadata({
   description,
   path,
   ownImage = false,
+  publishedTime,
 }: {
   title?: string;
   absoluteTitle?: string;
   description: string;
   path: string;
   ownImage?: boolean;
+  publishedTime?: string;
 }): Metadata {
   const fullTitle = absoluteTitle ?? `${title} | ${TITLE_SUFFIX}`;
   return {
@@ -47,7 +50,7 @@ export function pageMetadata({
     description,
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      ...(publishedTime ? { type: "article", publishedTime } : { type: "website" }),
       siteName: site.name,
       locale: "en_US",
       url: path,

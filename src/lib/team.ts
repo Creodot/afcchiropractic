@@ -20,7 +20,7 @@ export const team: Provider[] = [
   p("Ryan Sculley", "D.C.", "Chiropractor", "gilbert", "ryan-sculley.jpg"),
   p("Damian Scelfo", "D.C.", "Chiropractor", "gilbert", "damian-scelfo.jpg"),
   p("Isabel “Izzy” Ramirez", "D.C.", "Chiropractor", "gilbert", "isabel-ramirez.jpg"),
-  p("Natalie Fahs", "PA-C", "Physician Assistant", "gilbert", "natalie-fahs.png"),
+  p("Natalie Fahs", "PA-C", "Physician Assistant", "gilbert", "natalie-fahs.webp"),
   p("Katelyn Hannabach", "PA", "Physician Assistant", "gilbert", "katelyn-hannabach.jpg"),
 
   p("Jace Nybo", "D.C.", "Chiropractor", "east-mesa", "jace-nybo.jpg"),
@@ -55,7 +55,7 @@ export const team: Provider[] = [
   p("Connor Gorman", "PA-C", "Physician Assistant", "desert-ridge", "connor-gorman.jpg"),
   p("Emelia Pearlman", "PA-C", "Physician Assistant", "desert-ridge", "emelia-pearlman.jpg"),
 
-  p("Addison Knutson", "D.C.", "Chiropractor", "phoenix", "addison-knutson.png"),
+  p("Addison Knutson", "D.C.", "Chiropractor", "phoenix", "addison-knutson.webp"),
   p("Erica Vice", "PA-C", "Physician Assistant", "phoenix", "erica-vice.jpg"),
   p("John Ham", "PA-C", "Physician Assistant", "phoenix", "john-ham.jpg"),
 ];

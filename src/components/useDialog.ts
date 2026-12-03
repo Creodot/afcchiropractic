@@ -41,6 +41,8 @@ export function useDialog({
       if (!keep.some((k) => el.contains(k))) background.push(el);
       else background.push(...[...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((c) => !keep.some((k) => k === c || c.contains(k))));
     }
+    // Remember each element's own inert state (e.g. the hidden MobileBookBar) so closing doesn't wake it.
+    const wasInert = background.map((el) => el.inert);
     background.forEach((el) => (el.inert = true));
 
     const onKey = (e: KeyboardEvent) => {
@@ -62,7 +64,7 @@ export function useDialog({
     return () => {
       document.removeEventListener("keydown", onKey);
       mq?.removeEventListener("change", onBreakpoint);
-      background.forEach((el) => (el.inert = false));
+      background.forEach((el, i) => (el.inert = wasInert[i]));
       if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
     };
   }, [open, panel, closeWhen]);

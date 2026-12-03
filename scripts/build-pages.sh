@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SERVER_ONLY=(src/app/api)
+SERVER_ONLY=(src/app/api src/proxy.ts)
 # robots.txt, sitemap.xml and the Open Graph images are exported as static files, which needs an explicit `force-static`.
 # That option can't live in the source: the server build uses Cache Components, which rejects it.
 FORCE_STATIC=(src/app/robots.ts src/app/sitemap.ts src/app/opengraph-image.tsx src/app/{locations,services,conditions,blog}/[slug]/opengraph-image.tsx)

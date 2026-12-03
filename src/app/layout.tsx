@@ -5,6 +5,7 @@ import { isPreview, site } from "@/lib/site";
 import { pageMetadata, TITLE_SUFFIX } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { HiddenOn } from "@/components/client-bits";
 import { MobileBookBar } from "@/components/MobileBookBar";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AccordionMotion } from "@/components/motion/AccordionMotion";
@@ -82,7 +83,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AccordionMotion />
         <Header />
         <main id="main">{children}</main>
-        <Footer />
+        <HiddenOn paths={["/book"]}>
+          <Footer />
+        </HiddenOn>
         <MobileBookBar />
         <JsonLd data={[orgSchema(), websiteSchema()]} />
       </body>

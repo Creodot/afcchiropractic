@@ -43,7 +43,9 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
       const waitForHydration = () => {
         const targets = root.current?.querySelectorAll(MOTION_SELECTOR) ?? [];
         const ready = Array.from(targets).every(isHydrated);
-        if (ready || ++tries > 180) setup();
+        if (ready) setup();
+        // Still not hydrated after ~3s: show everything statically rather than rewrite unhydrated DOM.
+        else if (++tries > 180) document.documentElement.classList.add("motion-off");
         else frame = requestAnimationFrame(waitForHydration);
       };
 
@@ -181,7 +183,7 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
               const split = SplitText.create(el, { type: "words" });
               gsap.fromTo(
                 split.words,
-                { opacity: 0.14 },
+                { opacity: 0.5 },
                 {
                   opacity: 1,
                   stagger: 0.1,

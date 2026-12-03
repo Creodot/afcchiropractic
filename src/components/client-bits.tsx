@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import type { Location, DayCode } from "@/lib/locations";
 import { formatTime } from "@/lib/locations";
@@ -71,4 +72,9 @@ export function OpenStatus({ hours, className }: { hours: Location["hours"]; cla
       {s.label}
     </span>
   );
+}
+
+/** Leaves out its children on the given routes (e.g. the footer on the focused booking page). */
+export function HiddenOn({ paths, children }: { paths: string[]; children: ReactNode }) {
+  return paths.includes(usePathname().replace(/(.)\/$/, "$1")) ? null : children;
 }

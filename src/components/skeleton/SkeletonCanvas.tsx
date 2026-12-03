@@ -47,6 +47,11 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
       });
 
     (async () => {
+      // three.js and the 2 MB model wait until the page is idle (at most ~1.5 s), so they don't compete with first paint.
+      await new Promise<void>((done) =>
+        "requestIdleCallback" in window ? requestIdleCallback(() => done(), { timeout: 1500 }) : setTimeout(done, 300),
+      );
+      if (disposed) return;
       const THREE = await import("three");
       const { loadSkeleton, views, regionToCondition, BODY_HEIGHT } = await import("./anatomy");
       const { root, meshes, materials, nerveMat } = await loadSkeleton(THREE);

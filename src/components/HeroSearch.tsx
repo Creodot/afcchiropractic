@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LocateFixed, MapPin, Search, X } from "lucide-react";
-import { locations } from "@/lib/locations";
+import { locations, type Location } from "@/lib/locations";
 import { nearestClinic } from "@/lib/geo";
 import { getLenis } from "./motion/SmoothScroll";
 import { useDialog } from "./useDialog";
@@ -39,6 +39,9 @@ const areaConcern: Record<string, string> = {
   "hip-pain": "Shoulder & joint pain",
 };
 
+/** Reasons tied to a service only some clinics offer: the clinic list and booking narrow to those clinics. */
+const concernService: Record<string, string> = { Allergies: "allergy-testing" };
+
 type Menu = "concern" | "clinic" | null;
 
 const wideQuery = "(min-width: 1024px)";
@@ -59,6 +62,8 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
   const [preview, setPreview] = useState<string | null>(null);
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(wideQuery).matches, () => false);
   const area = preview ?? concernArea[concern] ?? null;
+  const service = concernService[concern];
+  const clinics = service ? locations.filter((l) => l.services.includes(service)) : locations;
 
   useEffect(() => {
     if (!menu) return;
@@ -78,6 +83,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
     const params = new URLSearchParams();
     if (location) params.set("location", location);
     if (concern) params.set("concern", concern);
+    if (service) params.set("service", service);
     const qs = params.toString();
     router.push(qs ? `/book?${qs}` : "/book");
   };
@@ -117,7 +123,11 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                   setConcern(c);
                   setSheet("clinic");
                 }}
-                onClinic={book}
+                clinics={clinics}
+                onClinic={(slug) => {
+                  setSheet(null);
+                  book(slug);
+                }}
               />
             )}
 
@@ -174,7 +184,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                       onPointerLeave={() => setPreview(null)}
                       onFocus={() => setPreview(concernArea[c] ?? null)}
                       onBlur={() => setPreview(null)}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] text-ink-soft outline-none transition-colors hover:bg-bone-2 hover:text-ink focus-visible:bg-bone-2 focus-visible:text-ink"
+                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[14.5px] text-ink-soft transition-colors hover:bg-bone-2 hover:text-ink focus-visible:bg-bone-2 focus-visible:text-ink"
                     >
                       {c}
                       {concern === c && <Check className="size-4 shrink-0 text-red" />}
@@ -199,12 +209,12 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                     "Pick a clinic to continue"
                   )}
                 </p>
-                {locations.map((l) => (
+                {clinics.map((l) => (
                   <button
                     key={l.slug}
                     type="button"
                     onClick={() => book(l.slug)}
-                    className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-bone-2 focus-visible:bg-bone-2"
+                    className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-bone-2 focus-visible:bg-bone-2"
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bone-2 text-muted transition-colors group-hover:bg-red group-hover:text-white">
                       <MapPin className="size-4" />
@@ -282,6 +292,7 @@ type SheetProps = {
   onClose: () => void;
   onBack: () => void;
   onConcern: (c: string) => void;
+  clinics: Location[];
   onClinic: (slug: string) => void;
 };
 
@@ -293,10 +304,22 @@ const nearMeLabel = {
 };
 
 /** Phone flow: full-screen "What hurts?" list, then a full-screen clinic list that books on tap. */
-function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: SheetProps) {
+function MobileSheet({ step, concern, clinics, onClose, onBack, onConcern, onClinic }: SheetProps) {
   const [geo, setGeo] = useState<keyof typeof nearMeLabel>("idle");
   const dialog = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Bumped when the user leaves the clinic step or closes the sheet, so a late location fix can't navigate.
+  const geoRequest = useRef(0);
   useDialog({ open: true, panel: dialog, onClose, closeWhen: "(min-width: 640px)" });
+
+  const firstStep = useRef(step);
+  useEffect(() => {
+    geoRequest.current++;
+    // The list under the header remounts on each step: move focus to the new step's title.
+    if (step !== firstStep.current) heading.current?.focus({ preventScroll: true });
+    firstStep.current = step;
+  }, [step]);
+  useEffect(() => () => void geoRequest.current++, []);
 
   useEffect(() => {
     const lenis = getLenis();
@@ -312,11 +335,17 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
   const nearMe = () => {
     if (!("geolocation" in navigator)) return setGeo("failed");
     setGeo("locating");
+    const request = ++geoRequest.current;
     navigator.geolocation.getCurrentPosition(
-      ({ coords: c }) => onClinic(nearestClinic(c.latitude, c.longitude)),
-      (e) => setGeo(e.code === e.PERMISSION_DENIED ? "denied" : "failed"),
+      ({ coords: c }) => request === geoRequest.current && onClinic(nearestClinic(c.latitude, c.longitude, clinics)),
+      (e) => request === geoRequest.current && setGeo(e.code === e.PERMISSION_DENIED ? "denied" : "failed"),
       { timeout: 15000, maximumAge: 300000 },
     );
+  };
+
+  const back = () => {
+    setGeo("idle");
+    onBack();
   };
 
   const first = step === "concern";
@@ -328,13 +357,15 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
       <header className="grid h-14 shrink-0 grid-cols-[44px_1fr_44px] items-center border-b border-line px-2">
         <button
           type="button"
-          onClick={first ? onClose : onBack}
+          onClick={first ? onClose : back}
           aria-label={first ? "Close" : "Back"}
           className="grid size-11 place-items-center text-ink"
         >
           {first ? <X className="size-5" /> : <ChevronLeft className="size-6" />}
         </button>
-        <h2 className="text-center text-[16px] font-medium">{title}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-center text-[16px] font-medium outline-none">
+          {title}
+        </h2>
         <span className="text-center font-mono text-[11px] text-muted">{first ? "1/2" : "2/2"}</span>
       </header>
 
@@ -362,7 +393,7 @@ function MobileSheet({ step, concern, onClose, onBack, onConcern, onClinic }: Sh
               <span className="flex-1 text-[17px] font-medium text-red">{nearMeLabel[geo]}</span>
             </button>
             <ul>
-              {locations.map((l) => (
+              {clinics.map((l) => (
                 <li key={l.slug}>
                   <button type="button" onClick={() => onClinic(l.slug)} className={row}>
                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bone-2 text-muted">

@@ -2364,8 +2364,8 @@ export const posts: BlogPost[] = [
         "type": "list",
         "ordered": false,
         "items": [
-          "**Birch pollen allergies** may react to carrots, celery, apples, and peaches</cite>",
-          "**Ragweed allergies** may need to avoid melons, tomatoes, and bananas</cite>",
+          "**Birch pollen allergies** may react to carrots, celery, apples, and peaches",
+          "**Ragweed allergies** may need to avoid melons, tomatoes, and bananas",
           "**Grass pollen allergies** are commonly linked to reactions to tomatoes, melons, and oranges"
         ]
       },
@@ -10468,8 +10468,8 @@ export const posts: BlogPost[] = [
     "slug": "c1-adjustment-cracking-high-blood-pressure",
     "title": "C1 Adjustment: Cracking High Blood Pressure",
     "date": "2022-02-07",
-    "description": "Did you know that 1 in 3 adults suffer from high blood pressure? For some individuals, special chiropractic adjustments may help lower blood pressure.",
-    "excerpt": "Did you know that 1 in 3 adults suffer from high blood pressure? For some individuals, special chiropractic adjustments may help lower blood pressure.",
+    "description": "About 1 in 3 adults has high blood pressure. What the research says about C1 (atlas) adjustments, and how chiropractic care can support, not replace, your doctor's treatment.",
+    "excerpt": "About 1 in 3 adults has high blood pressure. What the research says about C1 (atlas) adjustments, and how chiropractic care can support, not replace, your doctor's treatment.",
     "image": {
       "src": "/blog/c1-adjustment-cracking-high-blood-pressure/c1-vertebra.jpg",
       "alt": "C1 Adjustment: Cracking High Blood Pressure",
@@ -10479,23 +10479,23 @@ export const posts: BlogPost[] = [
     "blocks": [
       {
         "type": "paragraph",
-        "text": "Did you know that 1 in 3 adults suffer from high blood pressure? For some individuals, special chiropractic adjustments may help lower blood pressure. This is because the spine affects many parts of your body, including your heart and blood flow. Watch this video for more information:"
+        "text": "Did you know that about 1 in 3 adults has high blood pressure? Patients often ask us whether chiropractic care can help. Here's what the research says, and how we can support you alongside your doctor."
       },
       {
         "type": "paragraph",
-        "text": "Recap: Spinal alignment has been proven to be connected to overall health, including blood pressure. Specifically, the C1 vertebra at the top of the spine has been shown to be critical to healthy blood pressure. In a study of 25 patients who received a C1 adjustment and 25 who received a placebo procedure, the patients who received the C1 chiropractic adjustment experienced lowered blood pressure by an average of 17 points. Patients normally require 2 blood pressure medications to achieve the same results."
+        "text": "In a small pilot study, 25 patients who received an adjustment of the C1 (atlas) vertebra at the top of the spine saw their blood pressure drop compared with 25 who received a placebo procedure. It was a single small study and larger studies have not confirmed the result, so chiropractic care is not an established treatment for high blood pressure."
       },
       {
         "type": "paragraph",
-        "text": "Traditional blood pressure treatment can be supplemented or even replaced with chiropractic care. Through a C1 adjustment, patients achieve improved circulation and reduced pain. The improved blood flow allows oxygen and nutrients to reach the different parts of the body faster, improving overall health."
+        "text": "Chiropractic care can complement, not replace, the blood pressure treatment your doctor prescribes. Many people with high blood pressure also live with neck or back pain, tension or poor sleep, and that's where adjustments, nutrition guidance and an active care plan can help you feel and move better."
       },
       {
         "type": "paragraph",
-        "text": "The bottom line is if you or a loved one have high blood pressure, you are likely to experience lowered blood pressure and improved overall health through chiropractic care. You may even be able to stop taking blood pressure medication through a C1 adjustment. See how your health can be improved through chiropractic care."
+        "text": "The bottom line: keep working with your doctor on your blood pressure, and never stop or change blood pressure medication without talking to the doctor who prescribed it. If pain or stiffness is keeping you from staying active, we can help with that."
       },
       {
         "type": "paragraph",
-        "text": "AFC is not your average chiropractic clinic. We are an integrated, holistic care center that offers adjustments, allergy therapy, nutritional advice, trigger point therapy, massages, and more. Our goal is to help as many people as possible feel better while also getting off medication and avoiding surgery! Request an appointment here to see how AFC can keep you (and your blood pressure) healthy."
+        "text": "AFC is not your average chiropractic clinic. We are an integrated, holistic care center that offers adjustments, allergy therapy, nutritional advice, trigger point therapy, massages, and more. Our goal is to help as many people as possible feel better and avoid unnecessary medication and surgery! [Request an appointment](/book) to see how AFC can help with the neck and back pain that often comes with stress."
       }
     ]
   }

@@ -55,8 +55,8 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <section className="container-x grid gap-12 py-12 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-7">
           <div data-reveal className="prose-afc space-y-0 text-xl leading-relaxed text-ink-soft lg:text-2xl lg:leading-[1.45]">
-            {s.intro.map((p) => (
-              <p key={p.slice(0, 20)}>{p}</p>
+            {s.intro.map((p, i) => (
+              <p key={i}>{p}</p>
             ))}
           </div>
           {s.note && (

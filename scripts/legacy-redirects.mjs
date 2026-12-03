@@ -13,10 +13,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const lib = (f) => import(join(root, "src/lib", f));
-const [{ locations }, { services }, { conditions, legacyConditionRedirects }, { buildLegacyRedirects, legacyPatterns }, { absoluteUrl, isPreview }] =
+const [{ locations }, { services }, { conditions }, { buildLegacyRedirects, legacyPatterns }, { absoluteUrl, isPreview }] =
   await Promise.all(["locations.ts", "services.ts", "conditions.ts", "legacy-redirects.ts", "site.ts"].map(lib));
 
-const redirects = buildLegacyRedirects({ locations, services, conditions, legacyConditionRedirects });
+const redirects = buildLegacyRedirects({ locations, services, conditions });
 
 // 1. The human-readable map (root-relative paths, independent of where the site is hosted).
 const mapFile = join(root, "redirects/legacy-url-map.json");

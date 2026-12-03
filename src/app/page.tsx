@@ -5,6 +5,7 @@ import { ArrowRight, Phone } from "lucide-react";
 import { JsonLd } from "@/components/ui";
 import { FaqList, faqSchema } from "@/components/blocks";
 import { Carousel } from "@/components/Carousel";
+import { Marquee } from "@/components/Marquee";
 import { HeroSearch } from "@/components/HeroSearch";
 import { LineArt, serviceMotif } from "@/components/LineArt";
 import { services } from "@/lib/services";
@@ -104,9 +105,7 @@ function Hero() {
 function InsurerMarquee() {
   return (
     <div data-reveal data-delay="0.5" className="mt-16 lg:mt-auto lg:pt-10">
-      <p className="text-center text-[13px] text-muted">Most insurance accepted</p>
-      <div className="mt-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-        <div className="marquee-track flex w-max hover:[animation-play-state:paused]">
+      <Marquee label="Most insurance accepted">
           {[0, 1].map((copy) => (
             <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
               {insurers.map((insurer) => (
@@ -122,14 +121,13 @@ function InsurerMarquee() {
                       />
                     </span>
                   ) : (
-                    <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] text-ink/40">{insurer.name}</span>
+                    <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] text-muted">{insurer.name}</span>
                   )}
                 </li>
               ))}
             </ul>
           ))}
-        </div>
-      </div>
+      </Marquee>
     </div>
   );
 }
@@ -149,12 +147,12 @@ function Numbers() {
         </h2>
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:col-span-6 lg:col-start-7">
           {stats.map((s) => (
-            <div key={s.label} className="bg-white p-5 lg:p-7">
+            <div key={s.label} className="flex flex-col-reverse bg-white p-5 lg:p-7">
+              <dt className="mt-2 text-[13px] text-muted">{s.label}</dt>
               <dd className="text-4xl font-medium tracking-[-0.04em] lg:text-5xl">
                 <span data-count={s.n}>{s.n}</span>
                 <span className="text-red">{s.suf}</span>
               </dd>
-              <dt className="mt-2 text-[13px] text-muted">{s.label}</dt>
             </div>
           ))}
         </dl>

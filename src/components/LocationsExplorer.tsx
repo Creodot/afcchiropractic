@@ -41,7 +41,7 @@ export function LocationsExplorer({ limit }: { limit?: number }) {
             )}
           >
             {r}
-            <span className="ml-1.5 opacity-50">
+            <span className={clsx("ml-1.5", region === r ? "text-bone/70" : "text-muted")}>
               {r === "All" ? locations.length : locations.filter((l) => l.region === r).length}
             </span>
           </button>

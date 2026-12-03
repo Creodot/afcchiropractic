@@ -48,8 +48,8 @@ export default async function ConditionPage({ params }: PageProps<"/conditions/[
 
       <section className="container-x pb-12">
         <div data-reveal className="prose-afc max-w-4xl text-xl leading-relaxed text-ink-soft lg:text-2xl lg:leading-[1.45]">
-          {c.intro.map((p) => (
-            <p key={p.slice(0, 20)}>{p}</p>
+          {c.intro.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
         </div>
       </section>

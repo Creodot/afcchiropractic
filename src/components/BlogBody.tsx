@@ -51,20 +51,26 @@ function Inline({ text }: { text: string }): ReactNode {
 
 /** Long-form article body: headings, paragraphs, lists, figures, quotes and CTA buttons. */
 export function BlogBody({ blocks }: { blocks: BlogBlock[] }) {
+  // Some posts open with sub-headings before any section heading; those become h2s so no level is skipped.
+  const firstH2 = blocks.findIndex((b) => b.type === "heading" && b.level !== 3);
   return (
     <div className="text-[17px] leading-[1.75] text-ink-soft lg:text-[18px]">
       {blocks.map((b, i) => {
         switch (b.type) {
-          case "heading":
-            return b.level === 3 ? (
-              <h3 key={i} data-reveal className="mt-10 mb-3 text-xl first:mt-0 font-medium leading-snug tracking-[-0.015em] text-ink lg:text-[1.375rem]">
+          case "heading": {
+            if (b.level !== 3)
+              return (
+                <h2 key={i} data-reveal className="mt-14 mb-4 first:mt-0 text-balance text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-ink lg:text-[2.125rem]">
+                  {b.text}
+                </h2>
+              );
+            const Tag = firstH2 === -1 || i < firstH2 ? "h2" : "h3";
+            return (
+              <Tag key={i} data-reveal className="mt-10 mb-3 text-xl first:mt-0 font-medium leading-snug tracking-[-0.015em] text-ink lg:text-[1.375rem]">
                 {b.text}
-              </h3>
-            ) : (
-              <h2 key={i} data-reveal className="mt-14 mb-4 first:mt-0 text-balance text-[1.75rem] font-medium leading-[1.15] tracking-[-0.03em] text-ink lg:text-[2.125rem]">
-                {b.text}
-              </h2>
+              </Tag>
             );
+          }
           case "paragraph":
             return (
               <p key={i} className="mt-5 text-pretty first:mt-0">

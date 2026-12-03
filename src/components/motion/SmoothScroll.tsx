@@ -26,7 +26,8 @@ export function SmoothScroll() {
 
     // Smooth in-page anchor links
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
       if (!a) return;
       const id = a.getAttribute("href")?.slice(1);
       let target: HTMLElement | null = null;
@@ -37,7 +38,9 @@ export function SmoothScroll() {
       }
       if (!target) return;
       e.preventDefault();
-      lenis?.scrollTo(target, { offset: -90 });
+      lenis?.scrollTo(target); // Lenis applies the root scroll-padding-top (header height)
+      // Keep the URL in step, as a native jump would, without stacking duplicate history entries.
+      if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
       // Move keyboard focus too, as a native anchor jump would (the skip link relies on this).
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
@@ -53,7 +56,9 @@ export function SmoothScroll() {
   }, []);
 
   useEffect(() => {
-    lenis?.scrollTo(0, { immediate: true, force: true });
+    // Next has already scrolled for this navigation (top on a new page, the saved position on Back/Forward):
+    // sync Lenis to it rather than forcing the top, so restoration isn't undone.
+    lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
     // Let the new route paint, then recompute trigger positions.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);

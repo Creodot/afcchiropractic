@@ -3,6 +3,8 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReactNode } from "react";
+import { locations } from "./locations";
+import { services } from "./services";
 
 /* Social cards (Open Graph) drawn at build time with next/og. Designs: dark brand card for the site
  * default, light card with a photo for clinic, service, condition and blog pages. */
@@ -17,12 +19,20 @@ const dataUri = async (p: string, type: string) => `data:${type};base64,${(await
 /** A file from /public as a data URI, e.g. "/photos/clinics/mesa.jpg". */
 const publicImage = (src: string) => dataUri(join("public", src), src.endsWith(".svg") ? "image/svg+xml" : "image/jpeg");
 
-const [regular, medium, mark, markLight] = await Promise.all([
+const DEFAULT_PHOTOS = ["/photos/chiro-adjustment.jpg", "/photos/rehab-exercise.jpg", "/photos/team-candid.jpg"];
+
+// Everything is read once when the module loads, so the cards stay prerenderable (no file reads per request).
+const photoPaths = [...new Set([...DEFAULT_PHOTOS, ...locations.map((l) => l.image), ...services.map((s) => s.image)])];
+const [regular, medium, mark, markLight, photoUris] = await Promise.all([
   file("src/assets/og/Geist-Regular.ttf"),
   file("src/assets/og/Geist-Medium.ttf"),
   publicImage("/brand/afc-mark.svg"),
   dataUri("src/assets/og/afc-mark-light.svg", "image/svg+xml"),
+  Promise.all(photoPaths.map(publicImage)),
 ]);
+const photos = new Map(photoPaths.map((p, i) => [p, photoUris[i]]));
+/** A clinic or service photo as a data URI; the default adjustment photo for anything not preloaded. */
+const photoUri = (src: string) => photos.get(src) ?? photoUris[0];
 
 const render = (node: ReactNode) =>
   new ImageResponse(<div style={{ display: "flex", width: "100%", height: "100%", fontFamily: "Geist" }}>{node}</div>, {
@@ -70,8 +80,8 @@ const Photo = ({ src }: { src: string }) => (
 );
 
 /** Site-wide default: dark card with the brand line and three clinic photos. */
-export async function defaultOgImage() {
-  const [a, b, c] = await Promise.all(["/photos/chiro-adjustment.jpg", "/photos/rehab-exercise.jpg", "/photos/team-candid.jpg"].map(publicImage));
+export function defaultOgImage() {
+  const [a, b, c] = DEFAULT_PHOTOS.map(photoUri);
   return render(
     <div style={{ display: "flex", width: "100%", height: "100%", background: C.ink, color: "#fff", gap: 48, padding: "56px 56px 56px 72px" }}>
       <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between" }}>
@@ -104,8 +114,8 @@ const Pill = ({ children }: { children: ReactNode }) => (
 type FooterItem = { text: string; strong?: boolean };
 
 /** Light card: logo, a label, a big headline and a footer line on the left; a photo on the right (if given). */
-async function lightCard({ label, title, sub, footer, photo }: { label: ReactNode; title: ReactNode; sub?: string; footer: FooterItem[]; photo?: string }) {
-  const img = photo && (await publicImage(photo));
+function lightCard({ label, title, sub, footer, photo }: { label: ReactNode; title: ReactNode; sub?: string; footer: FooterItem[]; photo?: string }) {
+  const img = photo && photoUri(photo);
   return render(
     <div style={{ display: "flex", width: "100%", height: "100%", background: "linear-gradient(180deg, #ffffff 0%, #f5f5f4 100%)", color: C.ink, gap: 56, padding: img ? "56px 56px 56px 72px" : "56px 72px" }}>
       <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between" }}>

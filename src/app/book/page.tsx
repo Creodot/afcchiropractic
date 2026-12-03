@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function BookPage() {
   return (
-    <section data-focus-page className="flex min-h-dvh flex-col pt-[var(--header-h)]">
+    <section className="flex min-h-dvh flex-col pt-[var(--header-h)]">
       <h1 className="sr-only">Book a chiropractic appointment at AFC</h1>
       <BookingForm />
     </section>

@@ -130,7 +130,7 @@ const general: Record<string, string> = {
   "/appointments.html": "/book",
   "/multilocation-online-booking.html": "/book",
   "/fb-multilocation-online-booking.html": "/book",
-  "/patient-portal.html": "/book",
+  "/patient-portal.html": "/locations",
   "/insurance-coverage.html": "/insurance",
   "/afc-blog.html": "/blog",
   "/afc-blog": "/blog",
@@ -209,20 +209,16 @@ export function buildLegacyRedirects({
   locations,
   services,
   conditions,
-  legacyConditionRedirects,
 }: {
   locations: Pick<Location, "slug" | "oldPath">[];
   services: Pick<Service, "slug" | "oldPaths">[];
   conditions: Pick<Condition, "slug" | "oldPath">[];
-  /** Old condition pages with no one-to-one replacement. */
-  legacyConditionRedirects: Record<string, string>;
 }): Record<string, string> {
   return {
     ...general,
     ...Object.fromEntries(locations.map((l) => [l.oldPath, loc(l.slug)])),
     ...Object.fromEntries(services.flatMap((s) => s.oldPaths.map((p) => [p, `/services/${s.slug}`]))),
     ...Object.fromEntries(conditions.map((c) => [c.oldPath, `/conditions/${c.slug}`])),
-    ...legacyConditionRedirects,
     ...Object.fromEntries(Object.entries(bios).map(([old, slug]) => [old, loc(slug)])),
     ...perClinic,
     ...Object.fromEntries(blogSlugs.map((slug) => [`/afc-blog/${slug}`, `/blog/${slug}`])),

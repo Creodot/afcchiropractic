@@ -1,4 +1,4 @@
-import { locations } from "./locations";
+import { locations, type Location } from "./locations";
 
 /** Geocoded clinic coordinates (OpenStreetMap / Nominatim). */
 export const coords: Record<string, [number, number]> = {
@@ -34,7 +34,7 @@ export const pos = (lat: number, lng: number) => ({
 const distance = ([a, b]: [number, number], [c, d]: [number, number]) =>
   Math.hypot(a - c, (b - d) * Math.cos((a * Math.PI) / 180));
 
-export function nearestClinic(lat: number, lng: number): string {
+export function nearestClinic(lat: number, lng: number, among: Location[] = locations): string {
   const me: [number, number] = [lat, lng];
-  return locations.reduce((a, b) => (distance(me, coords[a.slug]) <= distance(me, coords[b.slug]) ? a : b)).slug;
+  return among.reduce((a, b) => (distance(me, coords[a.slug]) <= distance(me, coords[b.slug]) ? a : b)).slug;
 }
