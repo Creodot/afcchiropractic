@@ -26,27 +26,22 @@ export const firstVisit = [
   {
     title: "Physical exam",
     body: "A hands-on exam with a Doctor of Chiropractic to understand how you move and where it hurts.",
-    image: "/photos/exam.jpg",
   },
   {
     title: "Medical consultation",
     body: "A full consultation with one of our medical providers, so both sides of your care start on the same page.",
-    image: "/photos/consult.jpg",
   },
   {
     title: "In-house X-rays",
     body: "If they're clinically needed, imaging happens on-site. No second appointment across town.",
-    image: "/photos/clinic-floor.jpg",
   },
   {
     title: "Report of findings",
     body: "We walk you through what we found in plain language, including what's likely driving your pain.",
-    image: "/photos/front-desk.jpg",
   },
   {
     title: "Your personal plan",
     body: "Treatment recommendations built around your goals, with your benefits verified before you commit.",
-    image: "/photos/provider-care.jpg",
   },
 ] as const;
 

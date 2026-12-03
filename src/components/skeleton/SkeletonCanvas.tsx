@@ -18,7 +18,6 @@ type Props = {
  */
 export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 }, className }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLDivElement>(null);
   const activeRef = useRef(active);
   const pickRef = useRef(onPick);
   const overviewRef = useRef(overview);
@@ -238,25 +237,15 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
         });
         nerveMat.opacity += ((regions.has("nerve") ? 1 : 0) - nerveMat.opacity) * ease;
 
-        // Pulse + label
+        // Pulse
         if (view) {
           pulse.position.copy(anchor);
           const phase = (t * 0.9) % 1;
           pulse.scale.setScalar((0.04 + phase * 0.08) * view.dist);
           pulseMat.opacity = 1 - phase;
           pulse.visible = true;
-          if (label.current) {
-            const p = anchor.clone().project(camera);
-            const r = el.getBoundingClientRect();
-            const x = ((p.x + 1) / 2) * r.width;
-            const y = ((1 - p.y) / 2) * r.height;
-            label.current.style.transform = `translate(${x}px, ${y}px)`;
-            label.current.dataset.flip = x > r.width * 0.55 ? "1" : "";
-            label.current.style.opacity = "1";
-          }
         } else {
           pulse.visible = false;
-          if (label.current) label.current.style.opacity = "0";
         }
 
         renderer.render(scene, camera);
@@ -293,28 +282,6 @@ export function SkeletonCanvas({ active, onPick, overview = { zoom: 1, y: 0.5 },
       <div ref={ready} className="pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-700 data-[ready]:opacity-0">
         <span className="size-6 animate-spin rounded-full border-2 border-ink/10 border-t-red" />
       </div>
-      <div
-        ref={label}
-        aria-hidden
-        className="group/label pointer-events-none absolute left-0 top-0 opacity-0 transition-opacity duration-300"
-      >
-        <span className="absolute left-0 top-0 h-px w-14 origin-left -rotate-[30deg] bg-red/70 group-data-[flip=1]/label:-left-14 group-data-[flip=1]/label:origin-right group-data-[flip=1]/label:rotate-[30deg]" />
-        <span className="absolute left-[3rem] -top-[2.15rem] whitespace-nowrap group-data-[flip=1]/label:left-auto group-data-[flip=1]/label:right-[3rem] rounded-full border border-red/20 bg-white/90 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-red backdrop-blur">
-          {active && codes[active]}
-        </span>
-      </div>
     </div>
   );
 }
-
-// Small sync copy so the label text doesn't need the three.js chunk.
-const codes: Record<string, string> = {
-  headaches: "Cranium · C1–C2",
-  "neck-pain": "Cervical spine · C1–C7",
-  whiplash: "C2–T1 · Soft tissue",
-  "shoulder-pain": "Glenohumeral joint",
-  "back-pain": "Lumbar spine · L1–L5",
-  "hip-pain": "Acetabulum · Femoral head",
-  sciatica: "L4–S1 · Sciatic nerve",
-  "knee-pain": "Tibiofemoral joint · Patella",
-};

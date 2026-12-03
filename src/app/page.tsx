@@ -3,7 +3,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Phone } from "lucide-react";
 import { JsonLd } from "@/components/ui";
-import { FaqList, faqSchema, SectionLine } from "@/components/blocks";
+import { FaqList, faqSchema } from "@/components/blocks";
 import { Carousel } from "@/components/Carousel";
 import { HeroSearch } from "@/components/HeroSearch";
 import { LineArt, serviceMotif } from "@/components/LineArt";
@@ -205,12 +205,28 @@ function Services() {
 function FirstVisit() {
   return (
     <section className="container-x py-14 lg:py-24">
-      <SectionLine
-        title="No guesswork."
-        sub="Just answers, and a plan you understand."
-        link={{ href: "/book", label: "Book your first visit" }}
-      />
-      <FirstVisitSteps />
+      <div className="hairline grid gap-10 pt-8 lg:grid-cols-12 lg:gap-16 lg:pt-12">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+4rem)]">
+            <h2 data-split className="display text-[2rem] lg:text-[3.25rem]">
+              No guesswork. <em className="block">Just answers, and a plan you understand.</em>
+            </h2>
+            <p data-reveal className="mt-6 max-w-md text-[16px] leading-relaxed text-ink-soft">
+              Here’s exactly what happens at your first visit, in order.
+            </p>
+            <Link
+              data-reveal
+              href="/book"
+              className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-red px-5 text-[15px] font-medium text-white transition-colors hover:bg-red-deep"
+            >
+              Book your first visit <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+        <div className="lg:col-span-6 lg:col-start-7">
+          <FirstVisitSteps />
+        </div>
+      </div>
     </section>
   );
 }
