@@ -48,7 +48,7 @@ export function Header() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/[0.08] bg-white">
         <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home">
-            <Logo />
+            <Logo mark />
           </Link>
 
           {path === "/book" ? (
