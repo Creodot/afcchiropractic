@@ -51,7 +51,7 @@ export function Header() {
               </button>
             )}
             <Link href="/" aria-label="AFC Physical Medicine & Chiropractic — home">
-              <Logo />
+              <Logo mark />
             </Link>
           </div>
 
@@ -116,7 +116,7 @@ export function Header() {
       >
         <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
           <Link href="/" onClick={close} aria-label="Home">
-            <Logo />
+            <Logo mark />
           </Link>
           <button type="button" onClick={close} aria-label="Close menu" className="-mr-2 grid size-10 place-items-center text-ink">
             <X className="size-5" />

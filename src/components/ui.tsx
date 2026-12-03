@@ -6,16 +6,22 @@ import { ChevronRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { withBasePath } from "@/lib/base-path";
 
-export function Logo({ className }: { className?: string }) {
+const LOGOS = {
+  full: { src: "/brand/afc-logo.svg", width: 219, height: 72, className: "h-10 w-auto lg:h-11" },
+  mark: { src: "/brand/afc-mark.svg", width: 118, height: 43, className: "h-8 w-auto lg:h-9" },
+} as const;
+
+export function Logo({ className, mark = false }: { className?: string; mark?: boolean }) {
+  const logo = mark ? LOGOS.mark : LOGOS.full;
   return (
     <Image
-      src={withBasePath("/brand/afc-logo.svg")}
+      src={withBasePath(logo.src)}
       alt="AFC Physical Medicine & Chiropractic Centers"
-      width={219}
-      height={72}
+      width={logo.width}
+      height={logo.height}
       priority
       unoptimized
-      className={clsx("h-10 w-auto lg:h-11", className)}
+      className={clsx(logo.className, className)}
     />
   );
 }
