@@ -1,97 +1,113 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { locations } from "@/lib/locations";
 import { services } from "@/lib/services";
 import { nav, site } from "@/lib/site";
-import { Button, Logo } from "./ui";
+import { coords, pos } from "@/lib/geo";
+import { withBasePath } from "@/lib/base-path";
+import { Logo } from "./ui";
 import { CurrentYear } from "./client-bits";
-import { Contours } from "./Contours";
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-white pb-28 lg:pb-10">
-      <section className="container-x py-16 lg:py-24">
-        <div className="stage flex flex-col items-center px-6 py-16 text-center sm:py-20 lg:py-28">
-          <Contours className="absolute inset-0 -z-10 size-full text-ink/[0.07]" />
-          <h2 className="display max-w-2xl text-balance text-[2.25rem] sm:text-5xl lg:text-[3.75rem]">
-            Let’s get you back <em>to what you love.</em>
-          </h2>
-          <p className="mt-5 max-w-sm text-[17px] text-ink-soft">
-            Request a visit online in under a minute, or call and talk to a real person.
-          </p>
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-            <Button href="/book" size="lg">
-              Book an appointment
-            </Button>
-            <Button href={`tel:${site.phones.newPatients.tel}`} variant="outline" size="lg" icon={false}>
-              Call {site.phones.newPatients.label}
-            </Button>
+    <footer className="relative overflow-hidden bg-ink pb-28 text-white lg:pb-10">
+      <div className="relative lg:min-h-[600px]">
+        <div className="relative mx-auto aspect-[1000/513] w-[130%] max-w-none -translate-x-[8%] lg:absolute lg:top-10 lg:right-[-4%] lg:left-[30%] lg:mx-0 lg:w-auto lg:translate-x-0">
+          <Image src={withBasePath("/map/valley-freeways-dark.svg")} alt="" fill unoptimized className="select-none" />
+          {locations.map((l) => (
+            <Link
+              key={l.slug}
+              href={`/locations/${l.slug}`}
+              aria-label={`AFC ${l.name}`}
+              style={pos(...coords[l.slug])}
+              className="group absolute flex -translate-y-1/2 items-center gap-2.5 text-[11.5px] text-white/70 hover:text-white"
+            >
+              <span className="size-2.5 -translate-x-1/2 rounded-full bg-red ring-[5px] ring-red/20 transition-transform group-hover:scale-125" />
+              <span className="-ml-1 hidden whitespace-nowrap sm:inline">{l.name}</span>
+            </Link>
+          ))}
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,#0c0c0d_8%,rgba(12,12,13,0)_45%)] lg:bg-[linear-gradient(90deg,#0c0c0d_28%,rgba(12,12,13,0)_62%)]"
+        />
+
+        <div className="container-x relative -mt-10 lg:mt-0 lg:pt-24">
+          <div className="max-w-[520px]">
+            <Logo className="brightness-0 invert" />
+            <h2 className="mt-9 text-[2.4rem] font-medium leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-[3.5rem]">
+              Let’s get you back <span className="text-white/40">to what you love.</span>
+            </h2>
+            <p className="mt-5 max-w-sm text-[16px] leading-relaxed text-white/65">
+              Request a visit online in under a minute, or call and talk to a real person.
+            </p>
+            <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
+              <Link
+                href="/book"
+                className="inline-flex h-[52px] items-center justify-center gap-1.5 rounded-full bg-red px-[22px] text-[15px] font-medium transition-colors hover:bg-red-deep"
+              >
+                Book an appointment <ArrowRight className="size-3.5" />
+              </Link>
+              <a
+                href={`tel:${site.phones.newPatients.tel}`}
+                className="inline-flex h-[52px] items-center justify-center rounded-full border border-white/25 px-[22px] text-[15px] font-medium transition-colors hover:border-white/60"
+              >
+                {site.phones.newPatients.label}
+              </a>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <div className="container-x">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line py-16 md:grid-cols-4 lg:grid-cols-12">
-          <div className="col-span-2 md:col-span-4 lg:col-span-4">
-            <Logo />
-            <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted">
-              Integrated chiropractic and physical medicine since {site.foundingYear}. Nine clinics across the Valley,
-              one practitioner who knows your name.
-            </p>
-            <dl className="mt-8 grid max-w-xs grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-muted">New patients</dt>
-                <dd>
-                  <a className="text-ink hover:text-red" href={`tel:${site.phones.newPatients.tel}`}>
-                    {site.phones.newPatients.label}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Existing patients</dt>
-                <dd>
-                  <a className="text-ink hover:text-red" href={`tel:${site.phones.existingPatients.tel}`}>
-                    {site.phones.existingPatients.label}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <FooterCol title="Locations" className="lg:col-span-3">
-            {locations.map((l) => (
-              <FooterLink key={l.slug} href={`/locations/${l.slug}`}>
-                {l.name}
-              </FooterLink>
-            ))}
-          </FooterCol>
-          <FooterCol title="Services" className="lg:col-span-3">
-            {services.map((s) => (
+      <div className="container-x relative">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 pt-16 pb-10 md:grid-cols-4 lg:pt-12">
+          <FooterCol title="Services">
+            {services.slice(0, 5).map((s) => (
               <FooterLink key={s.slug} href={`/services/${s.slug}`}>
                 {s.name}
               </FooterLink>
             ))}
           </FooterCol>
-          <FooterCol title="AFC" className="lg:col-span-2">
+          <FooterCol title="More care">
+            {services.slice(5).map((s) => (
+              <FooterLink key={s.slug} href={`/services/${s.slug}`}>
+                {s.name}
+              </FooterLink>
+            ))}
+          </FooterCol>
+          <FooterCol title="AFC">
             {nav.map((n) => (
               <FooterLink key={n.href} href={n.href}>
                 {n.label}
               </FooterLink>
             ))}
-            <FooterLink href="/book">Book online</FooterLink>
           </FooterCol>
+          <div>
+            <h3 className="mb-4 text-[13px] text-white/45">Phones</h3>
+            {[
+              { who: "New patients", phone: site.phones.newPatients },
+              { who: "Existing patients", phone: site.phones.existingPatients },
+            ].map(({ who, phone }) => (
+              <p key={phone.tel} className="mb-3 text-[13px] text-white/55">
+                {who}
+                <a href={`tel:${phone.tel}`} className="block text-[18px] text-white hover:text-red">
+                  {phone.label}
+                </a>
+              </p>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted md:flex-row md:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 md:flex-row md:justify-between">
           <p>
-            © <CurrentYear /> {site.name}
-            <br />
-            3D skeleton:{" "}
-            <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener" className="hover:text-ink">
+            © <CurrentYear /> {site.name} · 3D skeleton:{" "}
+            <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener" className="hover:text-white">
               BodyParts3D © DBCLS, CC BY 4.0
             </a>
           </p>
-          <p className="max-w-2xl md:text-right">
-            For information only, not medical advice. For emergencies, call 911. New patient referral fax:{" "}
-            {site.referralFax}
+          <p className="max-w-xl md:text-right">
+            For information only, not medical advice. For emergencies, call 911. Referral fax {site.referralFax}
           </p>
         </div>
       </div>
@@ -99,11 +115,11 @@ export function Footer() {
   );
 }
 
-function FooterCol({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={className}>
-      <h3 className="mb-4 text-[13px] text-muted">{title}</h3>
-      <ul className="space-y-2 text-[14px]">{children}</ul>
+    <div>
+      <h3 className="mb-4 text-[13px] text-white/45">{title}</h3>
+      <ul className="space-y-2.5 text-[13.5px]">{children}</ul>
     </div>
   );
 }
@@ -111,7 +127,7 @@ function FooterCol({ title, children, className }: { title: string; children: Re
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-ink-soft transition-colors hover:text-red">
+      <Link href={href} className="text-white/85 transition-colors hover:text-red">
         {children}
       </Link>
     </li>

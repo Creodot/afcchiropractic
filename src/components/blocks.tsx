@@ -1,9 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import clsx from "clsx";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, JsonLd } from "./ui";
 import { Contours } from "./Contours";
+import { ClinicMap } from "./ClinicMap";
 import { site } from "@/lib/site";
 import type { Faq } from "@/lib/services";
 
@@ -158,5 +160,37 @@ export function CheckList({ items, columns = 2 }: { items: string[]; columns?: 1
         </li>
       ))}
     </ul>
+  );
+}
+
+export function SectionLine({ title, sub, link }: { title: string; sub: string; link: { href: string; label: string } }) {
+  return (
+    <div className="hairline flex flex-col gap-4 pt-8 sm:flex-row sm:items-end sm:justify-between lg:pt-12">
+      <h2 data-split className="display text-[1.9rem] lg:text-[2.6rem]">
+        {title} <em>{sub}</em>
+      </h2>
+      <Link data-reveal href={link.href} className="inline-flex shrink-0 items-center gap-1 text-[14px] font-medium text-ink hover:text-red">
+        {link.label} <ArrowRight className="size-3.5" />
+      </Link>
+    </div>
+  );
+}
+
+export function NearbyClinics({
+  title = "Nine clinics.",
+  sub = "One around the corner.",
+  link,
+}: {
+  title?: string;
+  sub?: string;
+  link: { href: string; label: string };
+}) {
+  return (
+    <section className="container-x py-14 lg:py-24">
+      <SectionLine title={title} sub={sub} link={link} />
+      <div data-reveal className="mt-8 lg:mt-10">
+        <ClinicMap />
+      </div>
+    </section>
   );
 }

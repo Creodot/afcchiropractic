@@ -79,7 +79,8 @@ export function MotionScope({ children }: { children: React.ReactNode }) {
                   duration: 1.1,
                   ease: "expo.out",
                   delay: Number(el.dataset.delay ?? 0),
-                  scrollTrigger: { trigger: el, start: "top 90%", once: true },
+                  // Delayed reveals are part of an on-load sequence, so they fire as soon as any of them is on screen.
+                  scrollTrigger: { trigger: el, start: el.dataset.delay ? "top bottom" : "top 90%", once: true },
                 },
               );
             });

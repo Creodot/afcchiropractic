@@ -74,8 +74,10 @@ function todayInPhoenix(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" });
 }
 
-function stepsFor(a: Answers): StepId[] {
-  return [
+type Preset = "location" | "reason";
+
+function stepsFor(a: Answers, preset: Preset[]): StepId[] {
+  const all: StepId[] = [
     "location",
     "reason",
     "firstName",
@@ -88,6 +90,7 @@ function stepsFor(a: Answers): StepId[] {
     ...(a.insured === "yes" ? (["insuranceCompany"] as const) : []),
     "review",
   ];
+  return all.filter((id) => !preset.some((p) => p === id));
 }
 
 function errorFor(id: StepId, a: Answers): string {
@@ -118,7 +121,7 @@ function errorFor(id: StepId, a: Answers): string {
 }
 
 export function BookingForm() {
-  // Read ?location= / ?service= without useSearchParams, so the page stays fully static (no streamed boundary).
+  // Read ?location= / ?concern= / ?service= without useSearchParams, so the page stays fully static (no streamed boundary).
   const search = useSyncExternalStore(
     noop,
     () => window.location.search,
@@ -126,6 +129,7 @@ export function BookingForm() {
   );
   const [appliedSearch, setAppliedSearch] = useState("");
   const [a, setA] = useState<Answers>(empty);
+  const [preset, setPreset] = useState<Preset[]>([]);
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [error, setError] = useState("");
@@ -138,17 +142,19 @@ export function BookingForm() {
     setAppliedSearch(search);
     const params = new URLSearchParams(search);
     const loc = params.get("location");
-    const reason = serviceToReason[params.get("service") ?? ""];
+    const concern = params.get("concern")?.trim().slice(0, 80);
+    const reason = concern || serviceToReason[params.get("service") ?? ""];
     const known = loc && locations.some((l) => l.slug === loc);
     setA((prev) => ({
       ...prev,
       location: known ? loc : prev.location,
-      reason: reason ?? prev.reason,
+      reason: reason || prev.reason,
     }));
-    if (known) setIndex(1);
+    setPreset([...(known ? (["location"] as const) : []), ...(reason ? (["reason"] as const) : [])]);
+    setIndex(0);
   }
 
-  const steps = stepsFor(a);
+  const steps = stepsFor(a, preset);
   const step = steps[Math.min(index, steps.length - 1)];
   if (editing && step === "review") setEditing(false);
   const loc = locations.find((l) => l.slug === a.location);
@@ -169,12 +175,21 @@ export function BookingForm() {
   };
 
   const after = (answers: Answers) => {
-    const nextSteps = stepsFor(answers);
+    const nextSteps = stepsFor(answers, preset);
     return editing && nextSteps[index + 1] !== "insuranceCompany" ? nextSteps.length - 1 : index + 1;
   };
 
   const edit = (id: StepId) => {
-    setEditing(true);
+    setEditing(step === "review");
+    if (id === "location" || id === "reason") {
+      const unlocked = preset.filter((p) => p !== id);
+      setPreset(unlocked);
+      window.clearTimeout(advanceTimer.current);
+      setDir(-1);
+      setIndex(stepsFor(a, unlocked).indexOf(id));
+      setError("");
+      return;
+    }
     go(steps.indexOf(id));
   };
 
@@ -305,6 +320,26 @@ export function BookingForm() {
         className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 pt-12 pb-32 sm:pt-16"
         aria-live="polite"
       >
+        {index === 0 && preset.length > 0 && (
+          <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
+            {preset.includes("location") && loc && (
+              <span>
+                Booking at <span className="text-ink">AFC {loc.name}</span>{" "}
+                <button type="button" onClick={() => edit("location")} className="underline hover:text-ink">
+                  Change
+                </button>
+              </span>
+            )}
+            {preset.includes("reason") && (
+              <span>
+                For <span className="text-ink">{a.reason.toLowerCase()}</span>{" "}
+                <button type="button" onClick={() => edit("reason")} className="underline hover:text-ink">
+                  Change
+                </button>
+              </span>
+            )}
+          </p>
+        )}
         <Question>
           {step === "location" && "Which clinic works best for you?"}
           {step === "reason" && "What brings you in?"}

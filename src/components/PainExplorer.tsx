@@ -158,7 +158,7 @@ function Detail({ slug, card }: { slug: string; card?: boolean }) {
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         <Link
-          href="/book"
+          href={`/book?concern=${encodeURIComponent(c.name)}`}
           className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red px-4 text-[14px] font-medium text-white hover:bg-red-deep"
         >
           Book for {c.name.toLowerCase()} <ArrowRight className="size-3.5" />

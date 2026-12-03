@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero, CtaBand } from "@/components/blocks";
+import { PageHero, CtaBand, NearbyClinics } from "@/components/blocks";
 import { LocationsExplorer } from "@/components/LocationsExplorer";
 import { Button } from "@/components/ui";
 
@@ -25,7 +25,8 @@ export default function LocationsPage() {
       >
         <Button href="/book">Book an appointment</Button>
       </PageHero>
-      <section className="container-x pb-16">
+      <NearbyClinics title="Find yours." sub="Tap a pin, or let us locate you." link={{ href: "#all-clinics", label: "Browse every clinic" }} />
+      <section id="all-clinics" className="container-x scroll-mt-28 pb-16">
         <LocationsExplorer />
       </section>
       <CtaBand />

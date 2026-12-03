@@ -29,14 +29,6 @@ export default function TeamPage() {
         <Button href="/book">Book with our team</Button>
       </PageHero>
 
-      <nav aria-label="Jump to clinic" className="container-x no-scrollbar sticky top-[var(--header-h)] z-20 -mt-4 mb-6 flex gap-2 overflow-x-auto bg-bone/90 py-3 backdrop-blur">
-        {locations.map((l) => (
-          <a key={l.slug} href={`#team-${l.slug}`} className="shrink-0 rounded-full border border-ink/15 px-4 py-2 text-sm hover:border-ink">
-            {l.name}
-          </a>
-        ))}
-      </nav>
-
       <div className="container-x space-y-20 pb-20 lg:space-y-28">
         {locations.map((l) => (
           <section key={l.slug} id={`team-${l.slug}`} className="scroll-mt-40">
