@@ -96,13 +96,13 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
             <button
               type="button"
               onClick={() => setSheet("concern")}
-              className="flex h-[60px] w-full items-center gap-3 rounded-full border border-line bg-white pr-2 pl-5 text-left shadow-[0_24px_50px_-24px_rgba(12,12,13,0.35)] sm:hidden"
+              className="flex h-[60px] w-full items-center gap-3 rounded-[18px] border border-line bg-white pr-2 pl-5 text-left shadow-[0_24px_50px_-24px_rgba(12,12,13,0.35)] sm:hidden"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[12px] font-medium">What hurts?</span>
                 <span className="block truncate text-[15px] text-faint">Lower back, neck, headaches…</span>
               </span>
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-red text-white">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-red text-white">
                 <Search className="size-5" />
               </span>
             </button>
@@ -125,7 +125,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
                 e.preventDefault();
                 book();
               }}
-              className="hidden items-center gap-2 rounded-full border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex"
+              className="hidden items-center gap-2 rounded-[20px] border border-line bg-white p-2 shadow-[0_30px_60px_-30px_rgba(12,12,13,0.3)] sm:flex"
             >
               <MenuTrigger
                 label="What hurts"
@@ -149,7 +149,7 @@ export function HeroSearch({ heading }: { heading: ReactNode }) {
               </MenuTrigger>
               <button
                 type="submit"
-                className="h-14 shrink-0 rounded-full bg-red px-7 text-[16px] font-medium text-white transition-colors hover:bg-red-deep"
+                className="h-14 shrink-0 rounded-[14px] bg-red px-7 text-[16px] font-medium text-white transition-colors hover:bg-red-deep"
               >
                 Book a visit
               </button>
@@ -266,7 +266,7 @@ function MenuTrigger({ ref, label, open, onToggle, className, children }: MenuTr
       aria-expanded={open}
       onClick={onToggle}
       className={clsx(
-        "relative flex flex-col gap-0.5 rounded-full px-6 py-2.5 text-left transition-colors",
+        "relative flex flex-col gap-0.5 rounded-[14px] px-6 py-2.5 text-left transition-colors",
         className,
         open ? "bg-bone-2" : "hover:bg-bone-2/60",
       )}
