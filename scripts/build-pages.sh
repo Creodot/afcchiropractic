@@ -35,9 +35,10 @@ GITHUB_PAGES=true pnpm build
 # Pages can't issue 301s, so every old-site URL gets a redirect stub page (see src/lib/legacy-redirects.ts).
 NEXT_PUBLIC_STATIC_DEMO=true node --no-warnings scripts/legacy-redirects.mjs out
 
-# Pages picks the Content-Type from the extension, so give the generated social images theirs and point the links at it.
-find out -type f -name opengraph-image -exec mv {} {}.png \;
-find out -type f \( -name '*.html' -o -name '*.txt' \) -exec perl -pi -e 's#/opengraph-image/?(?=[?"\\])#/opengraph-image.png#g' {} +
+# Pages picks the Content-Type from the extension, so each generated social image also gets a .png copy, and the
+# <meta> tags and JSON-LD that crawlers read point at it. The React payload is left untouched: it is length-prefixed.
+find out -type f -name opengraph-image -exec cp {} {}.png \;
+find out -type f -name '*.html' -exec perl -0pi -e 's{(<meta [^>]*>|<script type="application/ld\+json">.*?</script>)}{(my $t = $1) =~ s#/opengraph-image/?(?=[?"])#/opengraph-image.png#g; $t}gse' {} +
 
 # Let Pages serve the _next folder. (Search engines are kept out of the preview by the noindex robots
 # meta tag on every page; a robots.txt under a sub-path is not read by crawlers.)
