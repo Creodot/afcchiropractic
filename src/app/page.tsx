@@ -4,7 +4,6 @@ import clsx from "clsx";
 import { ArrowRight, Phone } from "lucide-react";
 import { JsonLd } from "@/components/ui";
 import { FaqList, faqSchema, SectionLine } from "@/components/blocks";
-import { PainExplorer } from "@/components/PainExplorer";
 import { Carousel } from "@/components/Carousel";
 import { HeroSearch } from "@/components/HeroSearch";
 import { LineArt, serviceMotif } from "@/components/LineArt";
@@ -34,12 +33,6 @@ export default function Home() {
       <Hero />
       <Numbers />
       <Services />
-
-      <section id="where-does-it-hurt" className="container-x py-14 lg:py-24">
-        <div className="hairline pt-8 lg:pt-12">
-          <PainExplorer />
-        </div>
-      </section>
 
       <FirstVisit />
 
